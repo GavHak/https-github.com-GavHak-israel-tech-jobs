@@ -1,0 +1,8 @@
+node_modules/
+.debug
+
+# Regenerated on every run from the product brief or the scraped URL
+public/fonts/
+public/audio/
+public/products/
+public/storyboard.json

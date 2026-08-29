@@ -1,0 +1,51 @@
+{
+  "handle": "aquavia-750",
+  "title": "AQUAVIA 750",
+  "brand": "AQUAVIA",
+  "lang": "he",
+  "tagline": "מים קרים כקרח, 24 שעות",
+  "description": "בקבוק תרמי בוואקום כפול מנירוסטה 316, שומר על קור עד 24 שעות ועל חום עד 12 שעות.",
+  "currency": "ILS",
+  "price": 199,
+  "compareAtPrice": 249,
+  "rating": 4.8,
+  "reviewCount": 3127,
+  "reviews": [
+    {
+      "author": "נועה ל., תל אביב",
+      "rating": 5,
+      "text": "מילאתי בשש בבוקר, בחצות עדיין היו קוביות קרח."
+    },
+    {
+      "author": "איתי ב., חיפה",
+      "rating": 5,
+      "text": "נזרק לי בתיק כל יום וטיפה אחת לא דלפה."
+    }
+  ],
+  "features": [
+    "24 שעות קור",
+    "נירוסטה 316",
+    "אטום ב-100%"
+  ],
+  "badges": [
+    "רב מכר"
+  ],
+  "promoCode": "COLD40",
+  "freeShipping": true,
+  "ctaUrl": "https://example.com/products/aquavia-750",
+  "images": [
+    "./images/01-hero.png",
+    "./images/02-angle.png",
+    "./images/03-detail.png",
+    "./images/04-duo.png"
+  ],
+  "pain": "מים פושרים כבר בצהריים",
+  "benefit": "מים קרים כקרח לאורך כל היום",
+  "lines": {
+    "hook": "מים פושרים כבר בצהריים?",
+    "solution": "AQUAVIA 750 שומר על קור 24 שעות מלאות.",
+    "proof": "3,127 לקוחות. דירוג 4.8. פשוט עובד.",
+    "offer": "עכשיו ב-20% הנחה. משלוח חינם. קנו עכשיו."
+  },
+  "durationMs": 24000
+}

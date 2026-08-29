@@ -1,0 +1,192 @@
+import { copyFor } from './copy';
+import type { Caption, DuckWindow, KenBurns, Product, Scene, Storyboard } from './types';
+
+export interface StoryboardOptions {
+  fps?: number;
+  /** Target total runtime. Meta direct-response sweet spot is 15-30s. */
+  durationMs?: number;
+  voiceover?: string;
+  /** Optional hand-written voice/caption lines, keyed by scene. */
+  lines?: Partial<Record<Scene['id'], string>>;
+  pain?: string;
+  benefit?: string;
+}
+
+/** Relative weight of each act in the Meta direct-response formula. */
+const ACT_WEIGHTS: Record<Scene['id'], number> = {
+  hook: 0.13,
+  solution: 0.3,
+  proof: 0.36,
+  offer: 0.21,
+};
+
+const KEN_BURNS: Record<Scene['id'], KenBurns> = {
+  // Punch-in from a slightly offset frame: motion inside the first 2 seconds.
+  hook: { fromScale: 1.18, toScale: 1.03, fromX: -3, toX: 1, fromY: 2, toY: -1 },
+  solution: { fromScale: 1.02, toScale: 1.16, fromX: 2, toX: -2, fromY: -1, toY: 2 },
+  proof: { fromScale: 1.14, toScale: 1.02, fromX: -2, toX: 2, fromY: 1, toY: -2 },
+  offer: { fromScale: 1.06, toScale: 1.14, fromX: 0, toX: 0, fromY: 1, toY: -1 },
+};
+
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+
+const roundToFrame = (ms: number, fps: number) => Math.round((ms / 1000) * fps) * (1000 / fps);
+
+const MAX_WORDS_PER_CHUNK = 4;
+
+/**
+ * Split a line into readable chunks.
+ *
+ * Clause boundaries come first, because a caption that cuts a phrase in half
+ * ("24 hours" -> "24" / "hours") reads as broken, and in Hebrew the fragment
+ * also flips direction on screen. Only clauses longer than four words are
+ * subdivided, and then as evenly as possible.
+ */
+const splitIntoChunks = (line: string): string[] => {
+  const clauses = line
+    .split(/(?<=[.!?,;:·|])\s+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  for (const clause of clauses) {
+    const words = clause.split(/\s+/).filter(Boolean);
+    if (words.length <= MAX_WORDS_PER_CHUNK) {
+      chunks.push(words.join(' '));
+      continue;
+    }
+    const parts = Math.ceil(words.length / MAX_WORDS_PER_CHUNK);
+    const per = Math.ceil(words.length / parts);
+    for (let i = 0; i < words.length; i += per) {
+      chunks.push(words.slice(i, i + per).join(' '));
+    }
+  }
+  return chunks;
+};
+
+/**
+ * Kinetic subtitles: one readable phrase at a time so a silent-feed viewer can
+ * take each beat in. Chunks fill the scene minus a lead-in and a tail, and hold
+ * for a time proportional to their length rather than an equal slice.
+ */
+const chunkCaptions = (
+  line: string,
+  sceneFromMs: number,
+  sceneDurationMs: number,
+  fps: number,
+): Caption[] => {
+  const chunks = splitIntoChunks(line);
+  if (!chunks.length) return [];
+
+  const leadIn = Math.min(260, sceneDurationMs * 0.1);
+  const tail = Math.min(320, sceneDurationMs * 0.12);
+  const usable = sceneDurationMs - leadIn - tail;
+
+  // Weight by character count, with a floor so a two-word chunk is still legible.
+  const weights = chunks.map((c) => Math.max(6, c.length));
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+  let cursor = sceneFromMs + leadIn;
+  return chunks.map((text, i) => {
+    const slot = (usable * weights[i]) / totalWeight;
+    const from = cursor;
+    cursor += slot;
+    return {
+      text,
+      fromMs: roundToFrame(from, fps),
+      // Hold slightly past the slot so there is no dead frame between chunks.
+      toMs: roundToFrame(from + slot + 60, fps),
+      emphasis: /[!?]$/.test(text) || /\d/.test(text),
+    };
+  });
+};
+
+export const discountPercent = (product: Product): number | undefined => {
+  if (product.promoPercent) return Math.round(product.promoPercent);
+  if (!product.compareAtPrice || product.compareAtPrice <= product.price) return undefined;
+  return Math.round((1 - product.price / product.compareAtPrice) * 100);
+};
+
+export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}): Storyboard => {
+  const fps = opts.fps ?? 60;
+  const durationMs = roundToFrame(clamp(opts.durationMs ?? 24000, 12000, 45000), fps);
+  const t = copyFor(product.lang);
+
+  const pain = opts.pain ?? t.defaultPain;
+  const benefit = opts.benefit ?? product.tagline ?? product.features[0] ?? t.defaultBenefit;
+  const percent = discountPercent(product);
+  const topReview = product.reviews[0];
+
+  const headlines: Record<Scene['id'], { headline: string; subline?: string }> = {
+    hook: { headline: t.hook(pain), subline: t.hookBenefit(benefit) },
+    solution: { headline: t.solutionKicker(product.title), subline: t.solutionSub(benefit) },
+    proof: {
+      headline: product.reviewCount ? t.proofKicker(product.reviewCount) : t.bestSeller,
+      subline: topReview ? `"${topReview.text}"` : product.features[1],
+    },
+    offer: {
+      headline: percent ? t.offerKicker(percent) : t.offerFallback,
+      subline: product.freeShipping ? t.freeShipping : t.limited,
+    },
+  };
+
+  const defaultLines: Record<Scene['id'], string> = {
+    hook: headlines.hook.headline,
+    solution: `${headlines.solution.headline}. ${benefit}.`,
+    proof: product.features.slice(0, 3).join(' · ') || headlines.proof.headline,
+    offer: [headlines.offer.headline, product.promoCode ? `${t.promoLabel} ${product.promoCode}` : '', t.cta]
+      .filter(Boolean)
+      .join('. '),
+  };
+
+  const ids: Scene['id'][] = ['hook', 'solution', 'proof', 'offer'];
+  const scenes: Scene[] = [];
+  let cursor = 0;
+
+  ids.forEach((id, i) => {
+    const isLast = i === ids.length - 1;
+    const raw = durationMs * ACT_WEIGHTS[id];
+    const sceneDuration = isLast ? durationMs - cursor : roundToFrame(raw, fps);
+    const line = opts.lines?.[id] ?? defaultLines[id];
+
+    scenes.push({
+      id,
+      fromMs: cursor,
+      durationMs: sceneDuration,
+      headline: headlines[id].headline,
+      subline: headlines[id].subline,
+      // Cycle through the available product shots so every scene shows a new angle.
+      imageIndex: product.images.length ? i % product.images.length : 0,
+      kenBurns: KEN_BURNS[id],
+      captions: chunkCaptions(line, cursor, sceneDuration, fps),
+      sfx: id === 'hook' ? 'impact' : id === 'offer' ? 'pop' : 'whoosh',
+    });
+    cursor += sceneDuration;
+  });
+
+  // Sidechain-style ducking: the bed drops under every caption run, then recovers.
+  const duckWindows: DuckWindow[] = scenes.flatMap((scene) => {
+    const first = scene.captions[0];
+    const last = scene.captions[scene.captions.length - 1];
+    if (!first || !last) return [];
+    return [{ fromMs: first.fromMs - 120, toMs: last.toMs + 180, gain: scene.id === 'offer' ? 0.5 : 0.62 }];
+  });
+
+  return {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    lang: product.lang,
+    dir: product.lang === 'he' ? 'rtl' : 'ltr',
+    fps,
+    durationMs,
+    product,
+    scenes,
+    audio: {
+      music: 'audio/music.wav',
+      musicGain: 0.5,
+      voiceover: opts.voiceover,
+      duckWindows,
+      sfx: { whoosh: 'audio/whoosh.wav', pop: 'audio/pop.wav', impact: 'audio/impact.wav' },
+    },
+  };
+};

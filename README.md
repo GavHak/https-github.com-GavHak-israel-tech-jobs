@@ -1,0 +1,148 @@
+# ecommerce-video-craft
+
+Turns a product — a live store URL, a JSON brief, or just a folder of photos —
+into direct-response video ads for Meta (Facebook / Instagram), rendered as MP4
+at 60fps in every placement aspect ratio.
+
+```
+URL / product.json / image folder
+        │
+        ├─ scrape        Shopify .js → JSON-LD → OpenGraph → headless browser
+        ├─ assets        background knockout · blurred backdrop · accent palette
+        ├─ storyboard    4-act direct-response script + kinetic caption timings
+        ├─ audio         music bed, transition SFX, sidechain duck windows
+        └─ render        Remotion → h264/AAC MP4, 4:5 · 1:1 · 9:16
+```
+
+## Quick start
+
+```bash
+npm install
+npm run ad -- --product products/demo/product.json --lang he --duration 20 --formats feed
+```
+
+Output lands in `./output/` as `ad_<handle>_<ratio>.mp4`, alongside the
+`storyboard_<handle>.json` that produced it.
+
+## Inputs
+
+Pick one:
+
+| Flag | What it does |
+| --- | --- |
+| `--url <store url>` | Scrapes a live product page |
+| `--product <file.json>` | Uses a hand-written brief (see `products/template/product.json`) |
+| `--dir <folder>` | Uses a folder of images; also needs `--title` and `--price` |
+
+### Scraping
+
+`--url` tries four extractors and merges whatever each one finds, cheapest first:
+
+1. **Shopify** — `<product-url>.js`, which returns title, variants, prices in
+   minor units, and the full image list.
+2. **JSON-LD** — any `schema.org/Product` node, including `aggregateRating`
+   and embedded `review` entries.
+3. **OpenGraph** — `og:title`, `og:image`, `product:price:amount`.
+4. **Headless browser** — a real Chromium via `playwright-core`, for
+   storefronts that ship an empty HTML shell and render client-side.
+
+Language is auto-detected from the scraped text (Hebrew if it contains Hebrew
+characters), and `--lang` overrides it.
+
+## Options
+
+```
+--lang he|en             Ad language (RTL layout and Hebrew copy when `he`)
+--formats feed,square,story    4:5, 1:1, 9:16 — default is all three
+--duration <seconds>     12-45, default 24
+--price <n>              Override the selling price
+--compare-at <n>         Override the was-price (drives the discount seal)
+--currency <ISO>         e.g. ILS, USD, EUR
+--promo <CODE>           Promo code badge in the offer scene
+--discount <percent>     Force the discount seal percentage
+--free-shipping          Show the free-shipping badge
+--cta "<label>"          Override the CTA button label
+--voiceover <file>       Mix in a VO track; the music ducks under it
+--out <dir>              Output directory, default ./output
+--safe-zones             Burn the Meta safe-zone guides in, for QA
+--crf <n>                x264 quality, lower is better, default 20
+```
+
+## The creative formula
+
+Four acts, sized as a fraction of the total runtime, following Meta's
+direct-response structure:
+
+| Act | Share | Job |
+| --- | --- | --- |
+| Hook | 13% | Stop the scroll — pain-point line, hard punch-in, accent wipe |
+| Solution | 30% | Name the product, ladder up the benefit pills |
+| Proof | 36% | Star rating, review count, one real review card |
+| Offer | 21% | Discount seal, was/now price, promo code, shipping, CTA |
+
+Copy is generated per language from the brief (`pain`, `benefit`, `features`,
+`reviews`), and any act's line can be overridden verbatim via `lines` in the
+brief.
+
+## Safe zones
+
+Every scene lays its content out inside per-placement insets, so nothing
+critical falls under Meta's UI:
+
+| Placement | Top | Bottom |
+| --- | --- | --- |
+| Feed 4:5 / 1:1 | 6% | 9-10% |
+| Stories / Reels 9:16 | 14% | 20% |
+
+Render with `--safe-zones` to burn the guides in and check by eye.
+
+## Assets
+
+Product images are fetched (or read from disk) and then:
+
+- **Background knockout** — a flood fill from the frame border with a soft
+  alpha ramp, so studio-white catalogue shots become transparent cutouts and
+  their drop shadows fade out instead of surviving as grey blobs. A photo with
+  a busy border is detected and left alone; it is then framed as a photo card
+  in the composition rather than floated.
+- **Backdrop** — the same shot blown up, blurred and enriched, so every frame
+  is full-bleed and on-brand.
+- **Accent palette** — the most saturated mid-tone in the hero shot drives the
+  CTA, gradients and glows.
+
+## Audio
+
+No licensed music files and no system ffmpeg. `pipeline/audio.ts` synthesises
+the bed from PCM maths — a I-V-vi-IV progression with a pad, plucked eighths,
+kick and hats, with energy stepping up act by act — plus whoosh / pop / impact
+transition hits. Everything is normalised and soft-clipped, so nothing peaks.
+
+The bed ducks under every caption run with a 150ms attack and 260ms release,
+which is also what carries a `--voiceover` track when one is supplied.
+
+## Typography
+
+Heebo, self-hosted into `public/fonts/` on first run. The full TTF per weight
+is fetched deliberately rather than Google's woff2 subsets, because a subset
+drops either the Hebrew or the Latin half of a bilingual campaign. Faces are
+held with `delayRender` so no frame is captured in a fallback face.
+
+## Editing by hand
+
+```bash
+npm run studio
+```
+
+opens Remotion Studio against `public/storyboard.json` — the last storyboard
+the CLI generated — with all three compositions live.
+
+## Requirements
+
+- Node >= 18
+- A Chromium for rendering. A preinstalled one is used when present
+  (`REMOTION_BROWSER_EXECUTABLE`, or a Playwright browser); otherwise Remotion
+  downloads its own.
+- ffmpeg is **not** required — Remotion bundles its own.
+
+Rendering a 20s 60fps ad at 1080x1350 takes roughly 9 minutes on a 4-core
+container.

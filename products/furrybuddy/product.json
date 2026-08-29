@@ -1,0 +1,27 @@
+{
+  "_todo": [
+    "This brief is the offline path for https://furrybuddyil.com/products/furrbuddy™-the-relief-doll",
+    "It is pre-filled ONLY with what the URL itself states. Every value marked FILL-ME",
+    "is unknown to this session (the store is unreachable from here) and must be set by",
+    "hand, or the whole file can be skipped by scraping the URL directly:",
+    "  npm run ad -- --url '<product url>' --lang he --duration 20 --formats feed --free-shipping",
+    "Drop the product photos into products/furrybuddy/images/ and list them under 'images'."
+  ],
+  "handle": "furrybuddy-koala",
+  "title": "FurryBuddy — בובת קואלה נושמת",
+  "brand": "FurryBuddy",
+  "lang": "he",
+  "tagline": "FILL-ME: משפט התועלת המרכזי",
+  "currency": "ILS",
+  "price": 0,
+  "compareAtPrice": 0,
+  "reviews": [],
+  "features": ["FILL-ME: יתרון 1", "FILL-ME: יתרון 2", "FILL-ME: יתרון 3"],
+  "badges": [],
+  "freeShipping": true,
+  "ctaUrl": "https://furrybuddyil.com/products/furrbuddy%E2%84%A2-the-relief-doll",
+  "images": [],
+  "pain": "FILL-ME: הכאב שהמוצר פותר",
+  "benefit": "FILL-ME: התוצאה שהלקוח מקבל",
+  "durationMs": 20000
+}

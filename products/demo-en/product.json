@@ -1,0 +1,34 @@
+{
+  "handle": "aquavia-750-en",
+  "title": "AQUAVIA 750",
+  "brand": "AQUAVIA",
+  "lang": "en",
+  "tagline": "Ice-cold water, all day long",
+  "description": "Double-wall vacuum bottle in 316 stainless steel. 24 hours cold, 12 hours hot, zero leaks.",
+  "currency": "USD",
+  "price": 39,
+  "compareAtPrice": 65,
+  "rating": 4.8,
+  "reviewCount": 3127,
+  "reviews": [
+    {
+      "author": "Noa L., Tel Aviv",
+      "rating": 5,
+      "text": "Filled it at 6am. Still had ice cubes at midnight."
+    }
+  ],
+  "features": ["24h ice cold", "316 stainless steel", "100% leak-proof"],
+  "badges": ["Best seller"],
+  "promoCode": "COLD40",
+  "freeShipping": true,
+  "ctaUrl": "https://example.com/products/aquavia-750",
+  "images": [
+    "../demo/images/01-hero.png",
+    "../demo/images/02-angle.png",
+    "../demo/images/03-detail.png",
+    "../demo/images/04-duo.png"
+  ],
+  "pain": "lukewarm water by noon",
+  "benefit": "Ice-cold water, all day long",
+  "durationMs": 24000
+}

@@ -1,0 +1,31 @@
+{
+  "handle": "my-product",
+  "title": "Product name",
+  "brand": "Brand",
+  "lang": "en",
+  "tagline": "The one-line benefit",
+  "description": "Longer marketing copy. Used to auto-derive feature bullets if none are given.",
+  "currency": "USD",
+  "price": 39,
+  "compareAtPrice": 65,
+  "rating": 4.8,
+  "reviewCount": 1200,
+  "reviews": [{ "author": "Name, City", "rating": 5, "text": "A short, specific, believable quote." }],
+  "features": ["Benefit one", "Benefit two", "Benefit three"],
+  "badges": ["Best seller"],
+  "promoCode": "SAVE20",
+  "freeShipping": true,
+  "ctaLabel": "Shop Now",
+  "ctaUrl": "https://example.com/products/my-product",
+  "images": ["./images/01.jpg", "./images/02.jpg", "./images/03.jpg"],
+  "accent": "#2563eb",
+  "pain": "the thing your customer is sick of",
+  "benefit": "the result they actually want",
+  "lines": {
+    "hook": "Optional: exact hook line, overrides the generated one.",
+    "solution": "Optional.",
+    "proof": "Optional.",
+    "offer": "Optional."
+  },
+  "durationMs": 24000
+}
