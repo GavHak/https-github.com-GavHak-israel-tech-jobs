@@ -28,7 +28,13 @@ export const Solution: React.FC<SceneProps> = ({ scene, sb, layout, palette }) =
       />
       <Scrim from="bottom" strength={0.82} />
 
-      {/* Benefit pills ladder up the side while the product holds the frame. */}
+      {/*
+        Benefit pills ladder up the side while the product holds the frame.
+        Suppressed when the source imagery already carries its own copy - a
+        knocked-out background is no guarantee of a clean shot, so this is a
+        judgement the caller makes, not something detected here.
+      */}
+      {product.showFeaturePills && product.features.length ? (
       <div
         dir={sb.dir}
         style={{
@@ -45,6 +51,7 @@ export const Solution: React.FC<SceneProps> = ({ scene, sb, layout, palette }) =
           <Badge key={f} text={f} size={layout.badge} palette={palette} delay={26 + i * 12} />
         ))}
       </div>
+      ) : null}
 
       <SafeArea layout={layout} dir={sb.dir} justify="flex-end">
         <span

@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-30T07:42:59.143Z",
+  "lang": "he",
+  "dir": "rtl",
+  "fps": 60,
+  "durationMs": 20000,
+  "product": {
+    "handle": "furrbuddy™-the-relief-doll",
+    "title": "FurryBuddy - בובה נושמת קואלה",
+    "brand": "FurryBuddyil",
+    "description": "✨ הרגישו יותר הקלה דרך דפוסי נשימה פשוטים וצלילי דופק  \n ❤️ בנו שגרת בריאות להפחתת הלחץ והמתח היומי \n 💤 תומך בשינה בריאה ומסייע לשינה עמוקה לארוך כל הלילה",
+    "currency": "ILS",
+    "currencySymbol": "₪",
+    "price": 179.9,
+    "compareAtPrice": 359.9,
+    "reviews": [],
+    "features": [
+      "✨ הרגישו יותר הקלה דרך דפוסי נשימה פשוטים וצלילי דופק",
+      "❤️ בנו שגרת בריאות להפחתת הלחץ והמתח היומי",
+      "💤 תומך בשינה בריאה ומסייע לשינה עמוקה לארוך כל הלילה"
+    ],
+    "badges": [],
+    "showFeaturePills": false,
+    "freeShipping": true,
+    "images": [
+      "products/furrbuddy™-the-relief-doll/shot-0.png",
+      "products/furrbuddy™-the-relief-doll/shot-1.png",
+      "products/furrbuddy™-the-relief-doll/shot-2.png"
+    ],
+    "backdrops": [
+      "products/furrbuddy™-the-relief-doll/backdrop-0.jpg",
+      "products/furrbuddy™-the-relief-doll/backdrop-1.jpg",
+      "products/furrbuddy™-the-relief-doll/backdrop-2.jpg"
+    ],
+    "cutouts": [
+      false,
+      true,
+      true
+    ],
+    "accent": "#f57951",
+    "accentDark": "#673325",
+    "lang": "he",
+    "sourceUrl": "https://furrybuddyil.com/products/furrbuddy%E2%84%A2-the-relief-doll?variant=43719962820661&country=IL&currency=ILS"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "fromMs": 0,
+      "durationMs": 2600,
+      "headline": "עדיין מתמודדים עם לחץ ומחשבות שלא נותנות להירדם?",
+      "subline": "נשימה רגועה שמסייעת לשינה עמוקה. תוך שניות.",
+      "imageIndex": 0,
+      "kenBurns": {
+        "fromScale": 1.18,
+        "toScale": 1.03,
+        "fromX": -3,
+        "toX": 1,
+        "fromY": 2,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "עדיין מתמודדים עם לחץ",
+          "fromMs": 266.6666666666667,
+          "toMs": 1233.3333333333335,
+          "emphasis": false
+        },
+        {
+          "text": "ומחשבות שלא נותנות להירדם?",
+          "fromMs": 1166.6666666666667,
+          "toMs": 2350,
+          "emphasis": true
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "solution",
+      "fromMs": 2600,
+      "durationMs": 8400,
+      "headline": "הכירו את FurryBuddy - בובה נושמת קואלה",
+      "subline": "נשימה רגועה שמסייעת לשינה עמוקה",
+      "imageIndex": 1,
+      "kenBurns": {
+        "fromScale": 1.02,
+        "toScale": 1.16,
+        "fromX": 2,
+        "toX": -2,
+        "fromY": -1,
+        "toY": 2
+      },
+      "captions": [
+        {
+          "text": "הכירו את FurryBuddy",
+          "fromMs": 2866.666666666667,
+          "toMs": 5133.333333333334,
+          "emphasis": false
+        },
+        {
+          "text": "בובה נושמת קואלה.",
+          "fromMs": 5083.333333333334,
+          "toMs": 7116.666666666667,
+          "emphasis": false
+        },
+        {
+          "text": "נשימה רגועה שמסייעת",
+          "fromMs": 7066.666666666667,
+          "toMs": 9333.333333333334,
+          "emphasis": false
+        },
+        {
+          "text": "לשינה עמוקה.",
+          "fromMs": 9283.333333333334,
+          "toMs": 10733.333333333334,
+          "emphasis": false
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "proof",
+      "fromMs": 11000,
+      "durationMs": 4000.0000000000005,
+      "headline": "רב מכר",
+      "subline": "❤️ בנו שגרת בריאות להפחתת הלחץ והמתח היומי",
+      "imageIndex": 2,
+      "kenBurns": {
+        "fromScale": 1.14,
+        "toScale": 1.02,
+        "fromX": -2,
+        "toX": 2,
+        "fromY": 1,
+        "toY": -2
+      },
+      "captions": [
+        {
+          "text": "✨ הרגישו יותר הקלה",
+          "fromMs": 11266.666666666668,
+          "toMs": 12533.333333333334,
+          "emphasis": false
+        },
+        {
+          "text": "דרך דפוסי נשימה פשוטים",
+          "fromMs": 12466.666666666668,
+          "toMs": 14000.000000000002,
+          "emphasis": false
+        },
+        {
+          "text": "וצלילי דופק",
+          "fromMs": 13950.000000000002,
+          "toMs": 14733.333333333334,
+          "emphasis": false
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "offer",
+      "fromMs": 15000,
+      "durationMs": 5000,
+      "headline": "חסכו 50% היום",
+      "subline": "משלוח חינם",
+      "imageIndex": 0,
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.14,
+        "fromX": 0,
+        "toX": 0,
+        "fromY": 1,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "חסכו 50% היום.",
+          "fromMs": 15266.666666666668,
+          "toMs": 18016.666666666668,
+          "emphasis": true
+        },
+        {
+          "text": "קנו עכשיו",
+          "fromMs": 17950,
+          "toMs": 19733.333333333336,
+          "emphasis": false
+        }
+      ],
+      "sfx": "pop"
+    }
+  ],
+  "audio": {
+    "music": "audio/music.wav",
+    "musicGain": 0.5,
+    "duckWindows": [
+      {
+        "fromMs": 146.66666666666669,
+        "toMs": 2530,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 2746.666666666667,
+        "toMs": 10913.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 11146.666666666668,
+        "toMs": 14913.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 15146.666666666668,
+        "toMs": 19913.333333333336,
+        "gain": 0.5
+      }
+    ],
+    "sfx": {
+      "whoosh": "audio/whoosh.wav",
+      "pop": "audio/pop.wav",
+      "impact": "audio/impact.wav"
+    }
+  }
+}

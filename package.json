@@ -23,6 +23,7 @@
     "react-dom": "19.0.0",
     "remotion": "4.0.415",
     "sharp": "^0.34.2",
+    "undici": "^7.29.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {

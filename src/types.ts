@@ -39,6 +39,12 @@ export interface Product {
   features: string[];
   /** Floating overlay badges, e.g. "Best Seller". */
   badges: string[];
+  /**
+   * Whether to stack the feature pills over the product in act two. Turn this
+   * off for source imagery that already has marketing copy baked in; the
+   * features still drive the on-screen copy either way.
+   */
+  showFeaturePills: boolean;
   promoCode?: string;
   promoPercent?: number;
   freeShipping?: boolean;

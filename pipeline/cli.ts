@@ -12,6 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderAllAudio } from './audio';
+import { installProxy } from './http';
 import { prepareImages } from './assets';
 import { ensureFonts } from './fonts';
 import { loadBrief, type ProductBrief } from './product';
@@ -60,6 +61,10 @@ Options
   --discount <percent>     Force the discount seal percentage
   --free-shipping          Show the free-shipping badge
   --cta "<label>"          Override the CTA button label
+  --images 0,2,4           Pick which scraped images to use, by index
+  --no-pills               Drop the benefit pills (for imagery that already has copy)
+  --pain "<text>"          The problem the hook opens on
+  --benefit "<text>"       The result the product delivers
   --voiceover <file>       Mix a VO track in and duck the music under it
   --out <dir>              Output directory (default: ./output)
   --safe-zones             Burn the Meta safe-zone guides in, for QA
@@ -107,6 +112,8 @@ const slugify = (s: string) =>
 
 const main = async () => {
   const args = parseArgs(process.argv.slice(2));
+  const proxy = installProxy();
+  if (proxy) console.log(`▸ routing outbound requests through ${proxy}`);
   if (args.help || args.h || (!args.url && !args.product && !args.dir)) {
     console.log(USAGE);
     process.exit(args.help || args.h ? 0 : 1);
@@ -136,8 +143,11 @@ const main = async () => {
       features: scraped.features,
       badges: [],
       freeShipping: false,
-      images: scraped.imageUrls.slice(0, 4),
+      images: scraped.imageUrls,
     } as ProductBrief;
+    console.log(
+      scraped.imageUrls.map((u, i) => `    [${i}] ${u.split('/').pop()?.split('?')[0]}`).join('\n'),
+    );
   } else if (args.product) {
     brief = loadBrief(String(args.product));
     console.log(`▸ brief: ${brief.title}`);
@@ -154,6 +164,23 @@ const main = async () => {
   if (args.discount) brief.promoPercent = Number(args.discount);
   if (args['free-shipping']) brief.freeShipping = true;
   if (args.cta) brief.ctaLabel = String(args.cta);
+  // Storefront galleries are often mostly marketing infographics; --images
+  // picks the shots worth putting on screen, by their index in the listing.
+  if (args.images) {
+    const picked = String(args.images)
+      .split(',')
+      .map((n) => Number(n.trim()))
+      .filter((n) => Number.isInteger(n) && n >= 0 && n < brief.images.length)
+      .map((n) => brief.images[n]);
+    if (!picked.length) throw new Error(`--images matched none of the ${brief.images.length} available images`);
+    brief.images = picked;
+  }
+  brief.images = brief.images.slice(0, 4);
+  // Storefront images are often finished marketing graphics with copy baked
+  // in; --no-pills keeps the overlays to price, offer and CTA so the frame is
+  // not text over text.
+  if (args.pain) brief.pain = String(args.pain);
+  if (args.benefit) brief.benefit = String(args.benefit);
   if (!brief.price) {
     throw new Error(
       'No price on this product. Set "price" in the brief or pass --price <n> ' +
@@ -191,6 +218,7 @@ const main = async () => {
     reviews: brief.reviews,
     features: brief.features,
     badges: brief.badges,
+    showFeaturePills: !args['no-pills'],
     promoCode: brief.promoCode,
     promoPercent: brief.promoPercent,
     freeShipping: brief.freeShipping,

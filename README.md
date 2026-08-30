@@ -46,6 +46,18 @@ Pick one:
 4. **Headless browser** — a real Chromium via `playwright-core`, for
    storefronts that ship an empty HTML shell and render client-side.
 
+Requests go out with a full browser header set, not a lone User-Agent —
+Shopify's bot protection answers 403 to anything that claims to be Chrome but
+sends none of the headers Chrome always sends. Outbound traffic also honours
+`HTTP_PROXY` / `HTTPS_PROXY` / `no_proxy`, which Node's global `fetch` ignores
+by default; behind a proxy those requests otherwise fail with a 403 from the
+proxy that reads like the store blocking you.
+
+Scraped galleries are frequently more marketing graphic than product shot. The
+CLI prints the gallery with an index per image so you can pick with `--images`,
+and `--no-pills` drops the benefit overlays for imagery that already carries
+its own copy.
+
 Language is auto-detected from the scraped text (Hebrew if it contains Hebrew
 characters), and `--lang` overrides it.
 
@@ -62,6 +74,10 @@ characters), and `--lang` overrides it.
 --discount <percent>     Force the discount seal percentage
 --free-shipping          Show the free-shipping badge
 --cta "<label>"          Override the CTA button label
+--pain "<text>"          The problem the hook opens on
+--benefit "<text>"       The result the product delivers
+--images 0,2,4           Pick which scraped images to use, by index
+--no-pills               Drop the benefit pills (imagery that already has copy)
 --voiceover <file>       Mix in a VO track; the music ducks under it
 --out <dir>              Output directory, default ./output
 --safe-zones             Burn the Meta safe-zone guides in, for QA

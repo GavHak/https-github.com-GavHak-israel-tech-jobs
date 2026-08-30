@@ -21,7 +21,17 @@ const SHOT_BOX = 1400;
 
 const load = async (src: string): Promise<Buffer> => {
   if (/^https?:\/\//i.test(src)) {
-    const res = await fetch(src, { headers: { 'user-agent': 'Mozilla/5.0' } });
+    const res = await fetch(src, {
+      headers: {
+        'user-agent':
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36',
+        accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+        'accept-language': 'he-IL,he;q=0.9,en;q=0.8',
+        'sec-fetch-dest': 'image',
+        'sec-fetch-mode': 'no-cors',
+        'sec-fetch-site': 'cross-site',
+      },
+    });
     if (!res.ok) throw new Error(`${res.status} fetching ${src}`);
     return Buffer.from(await res.arrayBuffer());
   }

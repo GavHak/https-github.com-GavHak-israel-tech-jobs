@@ -29,6 +29,28 @@ export interface ScrapedProduct {
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36';
 
+/**
+ * A realistic browser header set, not just a User-Agent.
+ *
+ * Shopify's bot protection (and most storefront WAFs) answer 403 to a request
+ * that claims to be Chrome but sends none of the headers Chrome always sends.
+ * The Accept-Language is deliberately he-first so localised storefronts hand
+ * back Hebrew copy and ILS pricing.
+ */
+const BROWSER_HEADERS: Record<string, string> = {
+  'user-agent': UA,
+  accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'accept-language': 'he-IL,he;q=0.9,en-US;q=0.8,en;q=0.7',
+  'sec-ch-ua': '"Chromium";v="125", "Not.A/Brand";v="24"',
+  'sec-ch-ua-mobile': '?0',
+  'sec-ch-ua-platform': '"macOS"',
+  'sec-fetch-dest': 'document',
+  'sec-fetch-mode': 'navigate',
+  'sec-fetch-site': 'none',
+  'sec-fetch-user': '?1',
+  'upgrade-insecure-requests': '1',
+};
+
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   ILS: '₪',
   USD: '$',
@@ -51,12 +73,27 @@ const stripHtml = (html: string) =>
     .replace(/\n{2,}/g, '\n')
     .trim();
 
+/**
+ * Storefront titles routinely carry stray leading glyphs - a trademark mark
+ * typed before the name, a bullet, a dangling separator. Strip those without
+ * touching the descriptive half of the title, which is often the better copy.
+ */
+const cleanTitle = (t: string) =>
+  t
+    .replace(/^[\s™®©•·|\-–—]+/, '')
+    .replace(/[\s|\-–—]+$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
 /** Short benefit bullets pulled out of a marketing description. */
 const featuresFromText = (text: string): string[] =>
   text
     .split(/\n|(?<=[.!?])\s+|·|•|\|/)
-    .map((s) => s.trim().replace(/^[-*–]\s*/, ''))
-    .filter((s) => s.length >= 8 && s.length <= 48)
+    .map((s) => s.trim().replace(/^[-*–]\s*/, '').replace(/[.;,]+$/, ''))
+    // Up to 64: emoji-led benefit lines ("✨ ...") routinely run past 48.
+    .filter((s) => s.length >= 8 && s.length <= 64)
+    // Drop lines that are only decoration once the words are taken out.
+    .filter((s) => /[\p{L}\p{N}]{4,}/u.test(s))
     .slice(0, 5);
 
 const absolutise = (url: string, base: string) => {
@@ -67,8 +104,11 @@ const absolutise = (url: string, base: string) => {
   }
 };
 
-const getText = async (url: string): Promise<string> => {
-  const res = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*' }, redirect: 'follow' });
+const getText = async (url: string, asDocument = true): Promise<string> => {
+  const headers = asDocument
+    ? BROWSER_HEADERS
+    : { ...BROWSER_HEADERS, accept: '*/*', 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors', 'sec-fetch-site': 'same-origin' };
+  const res = await fetch(url, { headers, redirect: 'follow' });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
   return res.text();
 };
@@ -140,7 +180,7 @@ const fromShopify = async (url: string): Promise<ScrapedProduct | null> => {
   const jsUrl = `${u.origin}${u.pathname.replace(/\/$/, '')}.js`;
   let data: any;
   try {
-    data = JSON.parse(await getText(jsUrl));
+    data = JSON.parse(await getText(jsUrl, false));
   } catch {
     return null;
   }
@@ -150,7 +190,7 @@ const fromShopify = async (url: string): Promise<ScrapedProduct | null> => {
   const text = stripHtml(data.description ?? data.body_html ?? '');
   return {
     handle: data.handle ?? handleFrom(url, data.title),
-    title: data.title,
+    title: cleanTitle(data.title),
     brand: data.vendor || undefined,
     description: text,
     // Shopify quotes money in minor units.
@@ -187,7 +227,7 @@ const fromJsonLd = (html: string, url: string): ScrapedProduct | null => {
 
     return {
       handle: handleFrom(url, String(p.name)),
-      title: String(p.name),
+      title: cleanTitle(String(p.name)),
       brand: typeof p.brand === 'string' ? p.brand : p.brand?.name,
       description: text,
       currency: String(offer.priceCurrency ?? nested.priceCurrency ?? 'USD').toUpperCase(),
@@ -228,7 +268,7 @@ const fromOpenGraph = (html: string, url: string): ScrapedProduct | null => {
 
   return {
     handle: handleFrom(url, title),
-    title: title.replace(/\s*[|–-]\s*[^|–-]{0,40}$/, '').trim() || title,
+    title: cleanTitle(title.replace(/\s*[|–-]\s*[^|–-]{0,40}$/, '')) || cleanTitle(title),
     brand: metaContent(html, ['og:site_name', 'product:brand']),
     description,
     currency: currency.toUpperCase(),

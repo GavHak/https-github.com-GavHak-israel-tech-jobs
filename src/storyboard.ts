@@ -50,6 +50,16 @@ const roundToFrame = (ms: number, fps: number) => Math.round((ms / 1000) * fps) 
 const MAX_WORDS_PER_CHUNK = 4;
 
 /**
+ * Below this a chunk flashes past before it can be read. When a line has more
+ * chunks than the act has room for, the tail is dropped rather than speeding
+ * every chunk up - the act's headline still carries the message.
+ */
+const MIN_CHUNK_MS = 620;
+
+/** "-", "|", "\u2013" and friends carry nothing as a caption of their own. */
+const isSeparator = (w: string) => /^[-|\u2013\u2014/\\.,;:\u00b7]+$/.test(w);
+
+/**
  * Split a line into readable chunks.
  *
  * Clause boundaries come first, because a caption that cuts a phrase in half
@@ -65,7 +75,8 @@ const splitIntoChunks = (line: string): string[] => {
 
   const chunks: string[] = [];
   for (const clause of clauses) {
-    const words = clause.split(/\s+/).filter(Boolean);
+    const words = clause.split(/\s+/).filter(Boolean).filter((w) => !isSeparator(w));
+    if (!words.length) continue;
     if (words.length <= MAX_WORDS_PER_CHUNK) {
       chunks.push(words.join(' '));
       continue;
@@ -90,16 +101,27 @@ const chunkCaptions = (
   sceneDurationMs: number,
   fps: number,
 ): Caption[] => {
-  const chunks = splitIntoChunks(line);
-  if (!chunks.length) return [];
+  const all = splitIntoChunks(line);
+  if (!all.length) return [];
 
   const leadIn = Math.min(260, sceneDurationMs * 0.1);
   const tail = Math.min(320, sceneDurationMs * 0.12);
   const usable = sceneDurationMs - leadIn - tail;
 
-  // Weight by character count, with a floor so a two-word chunk is still legible.
-  const weights = chunks.map((c) => Math.max(6, c.length));
-  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  // Weighting is by character count, so a short chunk can still fall under the
+  // floor even when the average clears it. Drop from the tail until none does.
+  const weigh = (c: string) => Math.max(6, c.length);
+  let chunks = all;
+  let weights = chunks.map(weigh);
+  let totalWeight = weights.reduce((a, b) => a + b, 0);
+  while (
+    chunks.length > 1 &&
+    Math.min(...weights.map((w) => (usable * w) / totalWeight)) < MIN_CHUNK_MS
+  ) {
+    chunks = chunks.slice(0, -1);
+    weights = chunks.map(weigh);
+    totalWeight = weights.reduce((a, b) => a + b, 0);
+  }
 
   let cursor = sceneFromMs + leadIn;
   return chunks.map((text, i) => {
@@ -148,7 +170,10 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
   const defaultLines: Record<Scene['id'], string> = {
     hook: headlines.hook.headline,
     solution: `${headlines.solution.headline}. ${benefit}.`,
-    proof: product.features.slice(0, 3).join(' · ') || headlines.proof.headline,
+    // The act shrinks when there is no proof data, so it gets one line, not three.
+    proof:
+      product.features.slice(0, hasSocialProof(product) ? 3 : 1).join('. ') ||
+      headlines.proof.headline,
     offer: [headlines.offer.headline, product.promoCode ? `${t.promoLabel} ${product.promoCode}` : '', t.cta]
       .filter(Boolean)
       .join('. '),
