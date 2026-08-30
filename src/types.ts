@@ -45,6 +45,8 @@ export interface Product {
    * features still drive the on-screen copy either way.
    */
   showFeaturePills: boolean;
+  /** Short benefit labels annotated onto the product in the offer act. */
+  callouts: string[];
   promoCode?: string;
   promoPercent?: number;
   freeShipping?: boolean;
@@ -119,6 +121,9 @@ export interface Storyboard {
     music: string;
     musicGain: number;
     voiceover?: string;
+    /** Ambient sleeping breath, in step with the animation's breath cycle. */
+    breath?: string;
+    breathGain: number;
     duckWindows: DuckWindow[];
     sfx: { whoosh: string; pop: string; impact: string };
   };

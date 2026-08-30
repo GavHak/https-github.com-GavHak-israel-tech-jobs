@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { breathAt } from '../breath';
 
 /**
  * The product demonstration, drawn rather than filmed: a child holding the
@@ -9,17 +10,6 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remo
  * doll, the child's shoulders and the guide ring stay in lockstep - if they
  * drift apart the effect reads as animation rather than breathing.
  */
-
-const INHALE_MS = 2200;
-const EXHALE_MS = 3000;
-const CYCLE_MS = INHALE_MS + EXHALE_MS;
-
-/** Smooth 0 -> 1 -> 0 over one breath, easing at both turns like real breath. */
-export const breathAt = (ms: number): number => {
-  const t = ((ms % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
-  const p = t < INHALE_MS ? t / INHALE_MS : 1 - (t - INHALE_MS) / EXHALE_MS;
-  return 0.5 - 0.5 * Math.cos(Math.PI * p);
-};
 
 export interface BreathingSceneProps {
   /** Milliseconds since the scene's own start, so the cycle is continuous. */

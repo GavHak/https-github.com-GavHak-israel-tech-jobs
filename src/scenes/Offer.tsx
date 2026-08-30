@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Badge } from '../components/Badge';
+import { BenefitCallouts, type Callout } from '../components/BenefitCallouts';
 import { CtaButton } from '../components/CtaButton';
 import { DiscountSeal } from '../components/DiscountSeal';
 import { PriceTag } from '../components/PriceTag';
@@ -19,11 +20,32 @@ export const Offer: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
   const { product } = sb;
   const t = copyFor(sb.lang);
   const percent = discountPercent(product);
+  const hasCallouts = product.callouts.length > 0;
+
+  /**
+   * Label anchors and their targets, as fractions of the frame: two down the
+   * reading-side edge and one opposite, each pointing at a different part of
+   * the product so the labels never share a leader line.
+   */
+  const calloutPlacements: Callout[] = product.callouts.slice(0, 3).map((text, i) =>
+    [
+      { text, at: [0.82, 0.12] as [number, number], to: [0.6, 0.17] as [number, number] },
+      { text, at: [0.18, 0.28] as [number, number], to: [0.46, 0.33] as [number, number] },
+      { text, at: [0.82, 0.36] as [number, number], to: [0.54, 0.35] as [number, number] },
+    ][i],
+  );
   const headlineIn = spring({ frame: frame - 2, fps, config: { damping: 13 } });
 
   return (
     <AbsoluteFill>
-      <SceneBackdrop scene={scene} sb={sb} palette={palette} scale={0.5} offsetY={-0.2} />
+      <SceneBackdrop
+        scene={scene}
+        sb={sb}
+        palette={palette}
+        // The annotated version needs room around the product for the labels.
+        scale={hasCallouts ? 0.34 : 0.5}
+        offsetY={hasCallouts ? -0.26 : -0.2}
+      />
       <Scrim from="both" strength={0.88} />
 
       {percent ? (
@@ -31,11 +53,28 @@ export const Offer: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
           style={{
             position: 'absolute',
             top: layout.safeTop + layout.gap,
-            insetInlineEnd: layout.safeX,
+            ...(hasCallouts
+              ? { insetInlineStart: layout.safeX }
+              : { insetInlineEnd: layout.safeX }),
           }}
         >
-          <DiscountSeal percent={percent} size={210 * layout.u} palette={palette} delay={8} />
+          <DiscountSeal
+            percent={percent}
+            size={(hasCallouts ? 170 : 210) * layout.u}
+            palette={palette}
+            delay={8}
+          />
         </div>
+      ) : null}
+
+      {hasCallouts ? (
+        <BenefitCallouts
+          callouts={calloutPlacements}
+          layout={layout}
+          palette={palette}
+          dir={sb.dir}
+          delay={18}
+        />
       ) : null}
 
       <SafeArea layout={layout} dir={sb.dir} justify="flex-end">

@@ -62,10 +62,19 @@ Options
   --free-shipping          Show the free-shipping badge
   --cta "<label>"          Override the CTA button label
   --images 0,2,4           Pick which scraped images to use, by index
+  --crop 0.5               Centre-crop source images (w[,h[,downward shift]]),
+                           to cut away annotation arrows and edge text
+  --callouts "a|b|c"       Annotate the product in the offer act with up to
+                           three benefit labels and leader lines
+  --no-cutout              Keep photo backgrounds instead of knocking them out
   --no-pills               Drop the benefit pills (for imagery that already has copy)
   --mood calm|retail       Music bed; defaults to calm with --hero breathing
   --hero breathing         Play the animated breathing demonstration through the
                            first three acts, keeping the product shot for the offer
+  --hook-line "<text>"     Exact copy for an act, overriding the generated line
+  --solution-line "<text>"   (also --proof-line and --offer-line)
+  --proof-line "<text>"
+  --offer-line "<text>"
   --pain "<text>"          The problem the hook opens on
   --benefit "<text>"       The result the product delivers
   --voiceover <file>       Mix a VO track in and duck the music under it
@@ -182,6 +191,11 @@ const main = async () => {
   // Storefront images are often finished marketing graphics with copy baked
   // in; --no-pills keeps the overlays to price, offer and CTA so the frame is
   // not text over text.
+  const lineFlags = ['hook', 'solution', 'proof', 'offer'] as const;
+  for (const id of lineFlags) {
+    const v = args[`${id}-line`];
+    if (typeof v === 'string') brief.lines = { ...brief.lines, [id]: v };
+  }
   if (args.pain) brief.pain = String(args.pain);
   if (args.benefit) brief.benefit = String(args.benefit);
   if (!brief.price) {
@@ -199,10 +213,19 @@ const main = async () => {
   console.log('▸ preparing assets');
   await ensureFonts(path.join(ROOT, 'public/fonts'));
   const assetDir = path.join(ROOT, 'public/products', handle);
+  // --crop 0.5 or --crop 0.46,0.54 or --crop 0.46,0.54,0.04 (w, h, downward shift)
+  const cropParts = args.crop ? String(args.crop).split(',').map(Number) : null;
+  const crop =
+    cropParts && cropParts.every((n) => Number.isFinite(n) && n > 0 && n <= 1)
+      ? { width: cropParts[0], height: cropParts[1] ?? cropParts[0], offsetY: cropParts[2] ?? 0 }
+      : undefined;
+
   const { shots, backdrops, cutouts, accent, accentDark } = await prepareImages(
     brief.images,
     assetDir,
     `products/${handle}`,
+    crop,
+    Boolean(args['no-cutout']),
   );
   console.log(`  ${shots.length} shots · accent ${brief.accent ?? accent}`);
 
@@ -224,6 +247,9 @@ const main = async () => {
     features: brief.features,
     badges: brief.badges,
     showFeaturePills: !args['no-pills'],
+    callouts: args.callouts
+      ? String(args.callouts).split('|').map((c) => c.trim()).filter(Boolean).slice(0, 3)
+      : [],
     promoCode: brief.promoCode,
     promoPercent: brief.promoPercent,
     freeShipping: brief.freeShipping,
@@ -272,6 +298,7 @@ const main = async () => {
     storyboard.durationMs / 1000 + 0.5,
     storyboard.scenes.map((s) => s.fromMs / storyboard.durationMs),
     mood,
+    hero === 'breathing',
   );
 
   // ---- 5. Persist the storyboard ---------------------------------------

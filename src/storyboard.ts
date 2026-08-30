@@ -144,6 +144,33 @@ const chunkCaptions = (
   });
 };
 
+/**
+ * Blend the formula's shape with how much copy each act actually has to
+ * deliver. Hand-written copy is rarely balanced the way the default weights
+ * assume - a two-question hook needs more than 13% of the runtime, and giving
+ * it less just means captions get dropped for want of room.
+ */
+const actWeights = (
+  product: Product,
+  lines: Record<Scene['id'], string>,
+): Record<Scene['id'], number> => {
+  const base = hasSocialProof(product) ? ACT_WEIGHTS : ACT_WEIGHTS_NO_PROOF;
+  const ids = Object.keys(base) as Scene['id'][];
+
+  const lengths = ids.map((id) => Math.max(14, lines[id].length));
+  const totalLength = lengths.reduce((a, b) => a + b, 0);
+
+  // Half structure, half copy, then clamp so no act collapses or takes over.
+  const blended = ids.map((id, i) => 0.5 * base[id] + 0.5 * (lengths[i] / totalLength));
+  const clamped = blended.map((w) => clamp(w, 0.1, 0.45));
+  const total = clamped.reduce((a, b) => a + b, 0);
+
+  return Object.fromEntries(ids.map((id, i) => [id, clamped[i] / total])) as Record<
+    Scene['id'],
+    number
+  >;
+};
+
 export const discountPercent = (product: Product): number | undefined => {
   if (product.promoPercent) return Math.round(product.promoPercent);
   if (!product.compareAtPrice || product.compareAtPrice <= product.price) return undefined;
@@ -186,7 +213,10 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
   };
 
   const ids: Scene['id'][] = ['hook', 'solution', 'proof', 'offer'];
-  const weights = hasSocialProof(product) ? ACT_WEIGHTS : ACT_WEIGHTS_NO_PROOF;
+  const lines = Object.fromEntries(
+    ids.map((id) => [id, opts.lines?.[id] ?? defaultLines[id]]),
+  ) as Record<Scene['id'], string>;
+  const weights = actWeights(product, lines);
   const scenes: Scene[] = [];
   let cursor = 0;
 
@@ -194,7 +224,7 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
     const isLast = i === ids.length - 1;
     const raw = durationMs * weights[id];
     const sceneDuration = isLast ? durationMs - cursor : roundToFrame(raw, fps);
-    const line = opts.lines?.[id] ?? defaultLines[id];
+    const line = lines[id];
 
     const visual: SceneVisual = opts.hero === 'breathing' && id !== 'offer' ? 'breathing' : 'product';
 
@@ -235,6 +265,10 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
       music: 'audio/music.wav',
       musicGain: 0.5,
       voiceover: opts.voiceover,
+      // Only with the animation: breath you hear without breath you see is a
+      // sound effect looking for a picture.
+      breath: opts.hero === 'breathing' ? 'audio/breath.wav' : undefined,
+      breathGain: 0.6,
       duckWindows,
       sfx: { whoosh: 'audio/whoosh.wav', pop: 'audio/pop.wav', impact: 'audio/impact.wav' },
     },

@@ -73,6 +73,9 @@ export const AdVideo: React.FC<AdVideoProps> = ({ storyboard, format, showSafeZo
       {storyboard.audio.voiceover ? (
         <Audio src={staticFile(storyboard.audio.voiceover)} volume={1} />
       ) : null}
+      {storyboard.audio.breath ? (
+        <Audio src={staticFile(storyboard.audio.breath)} volume={storyboard.audio.breathGain} />
+      ) : null}
 
       {storyboard.scenes.map((scene) =>
         scene.sfx ? (

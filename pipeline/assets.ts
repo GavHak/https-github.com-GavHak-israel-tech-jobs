@@ -73,22 +73,29 @@ const knockout = async (input: Buffer): Promise<Buffer | null> => {
     const vals = border.map((p) => p[c]).sort((a, b) => a - b);
     return vals[Math.floor(vals.length / 2)];
   });
-  const spread = border.reduce((acc, p) => acc + dist(p, bg), 0) / border.length;
-  if (spread > 26) return null; // busy/lifestyle background - leave it alone
+  // What matters is how much of the border is one flat colour, not the average
+  // distance from it. A studio shot with annotation arrows touching the edge has
+  // a mean well above any sane threshold while most of its border is still
+  // exactly the backdrop; a lifestyle photo has almost none of its border on a
+  // single colour, so it fails this and is left alone.
+  const flat = border.filter((p) => dist(p, bg) <= 26).length / border.length;
+  if (flat < 0.55) return null;
 
-  // Two thresholds: TOL_SOLID is "definitely backdrop", TOL_SOFT is the outer
-  // edge of the connected region we are willing to treat as backdrop at all.
-  // Everything between the two - anti-aliased edges and cast shadows - fades
-  // out on a ramp instead of being punched to a hard hole.
+  /**
+   * The fill only travels through pixels that are unambiguously the backdrop.
+   * A wider tolerance eats into any subject whose own colour sits near the
+   * background - pale grey fur on a peach sweep is within 70 of it - and the
+   * subject comes back moth-eaten. Edge softness comes from feathering the
+   * finished mask instead.
+   */
   const TOL_SOLID = 40;
-  const TOL_SOFT = 118;
   const mask = new Uint8Array(w * h); // 1 = part of the connected backdrop
   const stack: number[] = [];
   const push = (x: number, y: number) => {
     const i = y * w + x;
     if (mask[i]) return;
     const o = i * ch;
-    if (dist([data[o], data[o + 1], data[o + 2]], bg) > TOL_SOFT) return;
+    if (dist([data[o], data[o + 1], data[o + 2]], bg) > TOL_SOLID) return;
     mask[i] = 1;
     stack.push(i);
   };
@@ -115,22 +122,50 @@ const knockout = async (input: Buffer): Promise<Buffer | null> => {
   const frac = removed / mask.length;
   if (frac < 0.04 || frac > 0.94) return null;
 
+  // Anything the fill could not reach is foreground - including edge furniture
+  // like arrow heads, which survive as islands. Keep only blobs comparable in
+  // size to the biggest one, which is the product.
+  const label = new Int32Array(w * h).fill(-1);
+  const areas: number[] = [];
+  const queue = new Int32Array(w * h);
+  for (let start = 0; start < mask.length; start++) {
+    if (mask[start] || label[start] !== -1) continue;
+    const id = areas.length;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = start;
+    label[start] = id;
+    let area = 0;
+    while (head < tail) {
+      const i = queue[head++];
+      area++;
+      const x = i % w;
+      const y = (i / w) | 0;
+      const visit = (j: number) => {
+        if (!mask[j] && label[j] === -1) {
+          label[j] = id;
+          queue[tail++] = j;
+        }
+      };
+      if (x > 0) visit(i - 1);
+      if (x < w - 1) visit(i + 1);
+      if (y > 0) visit(i - w);
+      if (y < h - 1) visit(i + w);
+    }
+    areas.push(area);
+  }
+  const biggest = areas.length ? Math.max(...areas) : 0;
+  const keep = areas.map((a) => a >= biggest * 0.15);
+
   const alpha = Buffer.alloc(w * h);
   for (let i = 0; i < mask.length; i++) {
-    if (!mask[i]) {
-      alpha[i] = 255;
-      continue;
-    }
-    const o = i * ch;
-    const d = dist([data[o], data[o + 1], data[o + 2]], bg);
-    const ramp = (d - TOL_SOLID) / (TOL_SOFT - TOL_SOLID);
-    alpha[i] = Math.round(Math.max(0, Math.min(1, ramp)) * 255);
+    alpha[i] = mask[i] ? 0 : keep[label[i]] ? 255 : 0;
   }
   // 1px feather so the cutout edge does not alias against the new backdrop.
   // toColourspace('b-w') is required: sharp otherwise promotes the single
   // channel to sRGB and hands back a 3-channel buffer.
   const softAlpha = await sharp(alpha, { raw: { width: w, height: h, channels: 1 } })
-    .blur(1.1)
+    .blur(1.6)
     .toColourspace('b-w')
     .raw()
     .toBuffer();
@@ -191,10 +226,35 @@ const paletteFrom = async (input: Buffer): Promise<{ accent: string; accentDark:
   };
 };
 
+/**
+ * Centre-crop as a fraction of each side. Storefront images routinely carry
+ * annotation arrows and text furniture around the edges; cropping in leaves the
+ * product itself, which then knocks out cleanly.
+ */
+export interface CropSpec {
+  width: number;
+  height: number;
+  /** Fraction of the frame to shift the crop down, for off-centre subjects. */
+  offsetY?: number;
+}
+
+const applyCrop = async (buf: Buffer, crop: CropSpec): Promise<Buffer> => {
+  const { width: w = 0, height: h = 0 } = await sharp(buf).metadata();
+  if (!w || !h) return buf;
+  const cw = Math.round(w * crop.width);
+  const chh = Math.round(h * crop.height);
+  const left = Math.max(0, Math.min(w - cw, Math.round((w - cw) / 2)));
+  const top = Math.max(0, Math.min(h - chh, Math.round((h - chh) / 2 + h * (crop.offsetY ?? 0))));
+  return sharp(buf).extract({ left, top, width: cw, height: chh }).png().toBuffer();
+};
+
 export const prepareImages = async (
   sources: string[],
   outDir: string,
   publicPrefix: string,
+  crop?: CropSpec,
+  /** Skip background removal and keep each photo as shot. */
+  keepBackground = false,
 ): Promise<PreparedImages> => {
   mkdirSync(outDir, { recursive: true });
   const shots: string[] = [];
@@ -206,12 +266,13 @@ export const prepareImages = async (
     let raw: Buffer;
     try {
       raw = await load(src);
+      if (crop) raw = await applyCrop(raw, crop);
     } catch (err) {
       console.warn(`  ! skipping ${basename(src)}: ${(err as Error).message}`);
       continue;
     }
 
-    const cut = await knockout(raw).catch(() => null);
+    const cut = keepBackground ? null : await knockout(raw).catch(() => null);
     const shotName = `shot-${i}.png`;
     const shot =
       cut ??

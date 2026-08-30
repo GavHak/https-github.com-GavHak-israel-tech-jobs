@@ -7,6 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { CYCLE_MS, EXHALE_MS, INHALE_MS, cyclePos } from '../src/breath';
 
 const SAMPLE_RATE = 44100;
 
@@ -331,14 +332,74 @@ export const renderImpact = (file: string) => {
   writeWav(file, buf);
 };
 
+/**
+ * Soft sleeping breath, locked to the same cycle the animation runs on.
+ *
+ * Band-passed noise shaped per phase: the inhale is quieter and brighter, the
+ * exhale longer, darker and a touch louder, with a gap between them. It sits
+ * well below the music - it should register as presence, not as a sound effect.
+ */
+export const renderBreathBed = (file: string, durationSeconds: number) => {
+  const buf = makeBuffer(durationSeconds + 0.5);
+  const n = buf.l.length;
+
+  let lp = 0;
+  let hp = 0;
+  for (let i = 0; i < n; i++) {
+    const ms = (i / SAMPLE_RATE) * 1000;
+    const t = cyclePos(ms);
+
+    let env = 0;
+    let cutoff = 0.06;
+    if (t < INHALE_MS) {
+      // Rise and fall across the inhale, brightening as it fills.
+      const p = t / INHALE_MS;
+      env = Math.sin(Math.PI * p) ** 1.7 * 0.55;
+      cutoff = 0.05 + 0.05 * p;
+    } else {
+      const p = (t - INHALE_MS) / EXHALE_MS;
+      // A short gap, then a long darker release.
+      const shaped = p < 0.12 ? 0 : (p - 0.12) / 0.88;
+      env = Math.sin(Math.PI * shaped) ** 1.25 * Math.exp(-shaped * 0.7) * 0.72;
+      cutoff = 0.055 - 0.025 * shaped;
+    }
+
+    const noise = Math.random() * 2 - 1;
+    lp += cutoff * (noise - lp);
+    // Subtract a slower follower to cut the rumble and leave a breathy band.
+    hp += 0.006 * (lp - hp);
+    const band = lp - hp;
+
+    const v = band * env;
+    add(buf, i, v * 0.94, v);
+  }
+
+  // Fade the very start and end so a loop point is never audible.
+  const fade = Math.floor(0.6 * SAMPLE_RATE);
+  for (let i = 0; i < n; i++) {
+    let g = 1;
+    if (i < fade) g *= i / fade;
+    const fromEnd = n - i;
+    if (fromEnd < fade) g *= fromEnd / fade;
+    buf.l[i] *= g;
+    buf.r[i] *= g;
+  }
+
+  normalise(buf, 0.6);
+  writeWav(file, buf);
+  return CYCLE_MS;
+};
+
 export const renderAllAudio = (
   dir: string,
   durationSeconds: number,
   sectionStarts?: number[],
   mood: Mood = 'retail',
+  breath = false,
 ) => {
   renderMusic(`${dir}/music.wav`, { durationSeconds, sectionStarts, mood });
   renderWhoosh(`${dir}/whoosh.wav`);
   renderPop(`${dir}/pop.wav`);
   renderImpact(`${dir}/impact.wav`);
+  if (breath) renderBreathBed(`${dir}/breath.wav`, durationSeconds);
 };

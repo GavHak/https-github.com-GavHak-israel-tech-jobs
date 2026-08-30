@@ -142,11 +142,43 @@ the effect reads as animation rather than breathing. The cycle is 2.2s in and
 3.0s out, eased at both turns, and runs off absolute time so it does not
 restart at each cut.
 
+When the animation is in play the mix also carries an ambient sleeping breath,
+synthesised from the same cycle constants the picture runs on
+(`src/breath.ts`) — band-passed noise, quieter and brighter on the inhale,
+longer and darker on the exhale. Breath you hear that does not match breath you
+see reads as a sound effect looking for a picture, so the two share their
+numbers rather than each keeping their own.
+
 `--hero breathing` also flips the music bed to `calm` — a slow pad and a sparse
 music-box figure with no drums. Override either way with `--mood`.
 
 Iterate on the animation on its own with the `Breathing` composition in
 `npm run studio`.
+
+## Annotating the product
+
+`--callouts "a|b|c"` turns the offer act into a diagram: up to three benefit
+labels with curved leader lines and a dot on the part each one describes,
+drawing themselves on in turn so the eye is led to the product rather than to
+the text. The product shot shrinks and rises to leave room.
+
+Two levers usually go with it, because storefront photos are rarely clean:
+
+- `--crop 0.35,0.46,0.015` centre-crops each source image (width, height, and a
+  downward shift, all fractions) to cut away annotation arrows and edge text.
+- `--no-cutout` keeps the photo background instead of knocking it out, which is
+  what you want once the crop has left you a clean product on a flat sweep.
+
+## Timing follows the copy
+
+Act durations start from the formula's weights and are then blended with how
+much copy each act has to deliver, so hand-written lines get the room they
+need — a two-question hook is not going to fit in 13% of the runtime, and
+giving it less just means captions get dropped. Each act stays within 10-45% of
+the total.
+
+Set the copy per act with `--hook-line`, `--solution-line`, `--proof-line` and
+`--offer-line`.
 
 ## Safe zones
 
