@@ -188,7 +188,9 @@ const main = async () => {
     );
   }
   const lang: Lang = (args.lang as Lang) ?? brief.lang ?? 'en';
-  const handle = brief.handle ?? slugify(brief.title);
+  // Always slugify: a scraped Shopify handle can carry a trademark glyph or
+  // other characters that make an awkward filename downstream.
+  const handle = slugify(brief.handle ?? brief.title);
 
   // ---- 2. Assets --------------------------------------------------------
   console.log('▸ preparing assets');

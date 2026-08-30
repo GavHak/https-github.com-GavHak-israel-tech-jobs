@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-30T07:42:59.143Z",
+  "generatedAt": "2026-08-30T07:49:01.189Z",
   "lang": "he",
   "dir": "rtl",
   "fps": 60,
   "durationMs": 20000,
   "product": {
-    "handle": "furrbuddy™-the-relief-doll",
+    "handle": "furrbuddy-the-relief-doll",
     "title": "FurryBuddy - בובה נושמת קואלה",
     "brand": "FurryBuddyil",
     "description": "✨ הרגישו יותר הקלה דרך דפוסי נשימה פשוטים וצלילי דופק  \n ❤️ בנו שגרת בריאות להפחתת הלחץ והמתח היומי \n 💤 תומך בשינה בריאה ומסייע לשינה עמוקה לארוך כל הלילה",
@@ -24,14 +24,14 @@
     "showFeaturePills": false,
     "freeShipping": true,
     "images": [
-      "products/furrbuddy™-the-relief-doll/shot-0.png",
-      "products/furrbuddy™-the-relief-doll/shot-1.png",
-      "products/furrbuddy™-the-relief-doll/shot-2.png"
+      "products/furrbuddy-the-relief-doll/shot-0.png",
+      "products/furrbuddy-the-relief-doll/shot-1.png",
+      "products/furrbuddy-the-relief-doll/shot-2.png"
     ],
     "backdrops": [
-      "products/furrbuddy™-the-relief-doll/backdrop-0.jpg",
-      "products/furrbuddy™-the-relief-doll/backdrop-1.jpg",
-      "products/furrbuddy™-the-relief-doll/backdrop-2.jpg"
+      "products/furrbuddy-the-relief-doll/backdrop-0.jpg",
+      "products/furrbuddy-the-relief-doll/backdrop-1.jpg",
+      "products/furrbuddy-the-relief-doll/backdrop-2.jpg"
     ],
     "cutouts": [
       false,
