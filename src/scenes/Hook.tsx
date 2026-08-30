@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { KineticCaptions } from '../components/KineticCaptions';
-import { ProductStage } from '../components/ProductStage';
+import { SceneBackdrop } from '../components/SceneBackdrop';
 import { SafeArea } from '../components/SafeArea';
 import { Scrim } from '../components/Scrim';
 import type { SceneProps } from './SceneProps';
@@ -20,16 +20,8 @@ export const Hook: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
 
   return (
     <AbsoluteFill>
-      <ProductStage
-        shot={product.images[scene.imageIndex]}
-        backdrop={product.backdrops[scene.imageIndex]}
-        isCutout={product.cutouts[scene.imageIndex] ?? true}
-        kenBurns={scene.kenBurns}
-        palette={palette}
-        scale={0.66}
-        offsetY={-0.14}
-      />
-      <Scrim from="bottom" strength={0.88} />
+      <SceneBackdrop scene={scene} sb={sb} palette={palette} scale={0.66} offsetY={-0.14} />
+      <Scrim from="bottom" strength={scene.visual === 'breathing' ? 0.52 : 0.88} />
 
       {/* Accent wipe across the frame on the very first frames. */}
       <AbsoluteFill

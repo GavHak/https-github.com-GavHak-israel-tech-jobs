@@ -1,6 +1,8 @@
 import React from 'react';
 import { Composition, staticFile, type CalculateMetadataFunction } from 'remotion';
 import { AdVideo } from './AdVideo';
+import { BreathingScene } from './components/BreathingScene';
+import { Fonts } from './components/Fonts';
 import { FORMATS, type FormatId, type Storyboard } from './types';
 
 /**
@@ -37,8 +39,24 @@ const Ad: React.FC<AdCompositionProps> = ({ storyboard, format, showSafeZones })
   return <AdVideo storyboard={storyboard} format={format} showSafeZones={showSafeZones} />;
 };
 
+/** Standalone composition for iterating on the animation on its own. */
+const BreathingPreview: React.FC = () => (
+  <>
+    <Fonts />
+    <BreathingScene originMs={0} showGuide />
+  </>
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition
+      id="Breathing"
+      component={BreathingPreview}
+      durationInFrames={330}
+      fps={60}
+      width={1080}
+      height={1350}
+    />
     {(Object.keys(FORMATS) as FormatId[]).map((format) => {
       const spec = FORMATS[format];
       return (

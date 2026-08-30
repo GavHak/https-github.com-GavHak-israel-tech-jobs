@@ -84,14 +84,94 @@ const PROGRESSION: number[][] = [
   [-4, 0, 3], // F
 ];
 
+export type Mood = 'retail' | 'calm';
+
 export interface MusicOptions {
   durationSeconds: number;
   bpm?: number;
   /** Fractions of the track (0..1) where a new act starts, used for energy steps. */
   sectionStarts?: number[];
+  /**
+   * 'retail' is the bright, driving bed most e-commerce ads want. 'calm' drops
+   * the drums for a slow pad and a music-box figure - an upbeat house track
+   * under a sleep or relaxation product actively works against the pitch.
+   */
+  mood?: Mood;
 }
 
+/** Slow pad, sparse music-box figure, no drums. */
+const renderCalmMusic = (file: string, opts: MusicOptions) => {
+  const bpm = opts.bpm ?? 66;
+  const beat = 60 / bpm;
+  const bar = beat * 4;
+  const total = opts.durationSeconds;
+  const buf = makeBuffer(total + 0.8);
+  const n = buf.l.length;
+
+  // Am - F - C - G, two bars each, so harmony moves about every seven seconds.
+  const progression: number[][] = [
+    [0, 3, 7],
+    [-4, 0, 3],
+    [3, 7, 12],
+    [-2, 2, 7],
+  ];
+
+  let lpL = 0;
+  let lpR = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const chord = progression[Math.floor(t / (bar * 2)) % progression.length];
+    // A slow swell inside each chord, so the bed feels like it is breathing.
+    const swell = 0.72 + 0.28 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t % (bar * 2))) / (bar * 2)));
+
+    let pad = 0;
+    for (const semi of chord) {
+      const f = noteHz(semi - 12);
+      pad += saw(f * t, 4) + saw(f * 1.003 * t, 4) * 0.8;
+    }
+    pad *= 0.03 * swell;
+
+    lpL += 0.045 * (pad - lpL);
+    lpR += 0.045 * (pad * 0.96 - lpR);
+
+    const sub = Math.sin(2 * Math.PI * noteHz(chord[0] - 24) * t) * 0.13 * swell;
+    add(buf, i, lpL + sub, lpR + sub);
+  }
+
+  // Music box: one note per beat, skipping beats so it never feels metrical.
+  for (let step = 0; step * beat < total; step++) {
+    if (step % 3 === 2) continue;
+    const t0 = step * beat;
+    const chord = progression[Math.floor(t0 / (bar * 2)) % progression.length];
+    const f = noteHz(chord[step % chord.length] + 12);
+    const start = Math.floor(t0 * SAMPLE_RATE);
+    const len = Math.floor(beat * 2.4 * SAMPLE_RATE);
+    const pan = step % 2 === 0 ? 1 : 0.7;
+    for (let k = 0; k < len; k++) {
+      const tt = k / SAMPLE_RATE;
+      const env = Math.exp(-tt * 4.2);
+      const v = (Math.sin(2 * Math.PI * f * tt) * 0.72 + Math.sin(4 * Math.PI * f * tt) * 0.2) * env * 0.13;
+      add(buf, start + k, v * pan, v * (1.7 - pan));
+    }
+  }
+
+  const fadeIn = Math.floor(1.2 * SAMPLE_RATE);
+  const fadeOut = Math.floor(1.8 * SAMPLE_RATE);
+  for (let i = 0; i < n; i++) {
+    let g = 1;
+    if (i < fadeIn) g *= i / fadeIn;
+    const fromEnd = n - i;
+    if (fromEnd < fadeOut) g *= fromEnd / fadeOut;
+    buf.l[i] *= g;
+    buf.r[i] *= g;
+  }
+
+  normalise(buf, 0.78);
+  writeWav(file, buf);
+};
+
 export const renderMusic = (file: string, opts: MusicOptions) => {
+  if (opts.mood === 'calm') return renderCalmMusic(file, opts);
   const bpm = opts.bpm ?? 124;
   const beat = 60 / bpm;
   const bar = beat * 4;
@@ -251,8 +331,13 @@ export const renderImpact = (file: string) => {
   writeWav(file, buf);
 };
 
-export const renderAllAudio = (dir: string, durationSeconds: number, sectionStarts?: number[]) => {
-  renderMusic(`${dir}/music.wav`, { durationSeconds, sectionStarts });
+export const renderAllAudio = (
+  dir: string,
+  durationSeconds: number,
+  sectionStarts?: number[],
+  mood: Mood = 'retail',
+) => {
+  renderMusic(`${dir}/music.wav`, { durationSeconds, sectionStarts, mood });
   renderWhoosh(`${dir}/whoosh.wav`);
   renderPop(`${dir}/pop.wav`);
   renderImpact(`${dir}/impact.wav`);

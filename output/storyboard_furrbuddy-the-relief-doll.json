@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-30T07:49:01.189Z",
+  "generatedAt": "2026-08-30T08:48:30.771Z",
   "lang": "he",
   "dir": "rtl",
   "fps": 60,
@@ -46,6 +46,7 @@
   "scenes": [
     {
       "id": "hook",
+      "visual": "breathing",
       "fromMs": 0,
       "durationMs": 2600,
       "headline": "עדיין מתמודדים עם לחץ ומחשבות שלא נותנות להירדם?",
@@ -77,6 +78,7 @@
     },
     {
       "id": "solution",
+      "visual": "breathing",
       "fromMs": 2600,
       "durationMs": 8400,
       "headline": "הכירו את FurryBuddy - בובה נושמת קואלה",
@@ -120,6 +122,7 @@
     },
     {
       "id": "proof",
+      "visual": "breathing",
       "fromMs": 11000,
       "durationMs": 4000.0000000000005,
       "headline": "רב מכר",
@@ -157,6 +160,7 @@
     },
     {
       "id": "offer",
+      "visual": "product",
       "fromMs": 15000,
       "durationMs": 5000,
       "headline": "חסכו 50% היום",

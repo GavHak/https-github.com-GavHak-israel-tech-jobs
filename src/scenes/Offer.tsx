@@ -4,7 +4,7 @@ import { Badge } from '../components/Badge';
 import { CtaButton } from '../components/CtaButton';
 import { DiscountSeal } from '../components/DiscountSeal';
 import { PriceTag } from '../components/PriceTag';
-import { ProductStage } from '../components/ProductStage';
+import { SceneBackdrop } from '../components/SceneBackdrop';
 import { SafeArea } from '../components/SafeArea';
 import { Scrim } from '../components/Scrim';
 import { copyFor } from '../copy';
@@ -23,15 +23,7 @@ export const Offer: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
 
   return (
     <AbsoluteFill>
-      <ProductStage
-        shot={product.images[scene.imageIndex]}
-        backdrop={product.backdrops[scene.imageIndex]}
-        isCutout={product.cutouts[scene.imageIndex] ?? true}
-        kenBurns={scene.kenBurns}
-        palette={palette}
-        scale={0.5}
-        offsetY={-0.2}
-      />
+      <SceneBackdrop scene={scene} sb={sb} palette={palette} scale={0.5} offsetY={-0.2} />
       <Scrim from="both" strength={0.88} />
 
       {percent ? (

@@ -127,6 +127,27 @@ omitted rather than defaulted to five, and with no rating, review count or
 reviews at all the proof act shrinks to 20% and hands its time to the product
 and the offer, so the ad never holds an empty frame.
 
+## The animated demonstration
+
+Some products are hard to sell with a still: what matters is what they *do*.
+`--hero breathing` replaces the product stage through the first three acts with
+a drawn scene — a child holding the doll while its belly breathes — and keeps
+the real product shot for the offer, where the buyer needs to see the thing
+they are paying for.
+
+Everything visible in the scene is driven by a single `breath` value in [0,1]:
+the glow's opacity and radius, the belly's scale, the light it throws on the
+child's face, the child's shoulders, and the guide rings. If those drift apart
+the effect reads as animation rather than breathing. The cycle is 2.2s in and
+3.0s out, eased at both turns, and runs off absolute time so it does not
+restart at each cut.
+
+`--hero breathing` also flips the music bed to `calm` — a slow pad and a sparse
+music-box figure with no drums. Override either way with `--mood`.
+
+Iterate on the animation on its own with the `Breathing` composition in
+`npm run studio`.
+
 ## Safe zones
 
 Every scene lays its content out inside per-placement insets, so nothing

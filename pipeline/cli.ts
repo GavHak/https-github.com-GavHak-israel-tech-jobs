@@ -11,7 +11,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderAllAudio } from './audio';
+import { renderAllAudio, type Mood } from './audio';
 import { installProxy } from './http';
 import { prepareImages } from './assets';
 import { ensureFonts } from './fonts';
@@ -63,6 +63,9 @@ Options
   --cta "<label>"          Override the CTA button label
   --images 0,2,4           Pick which scraped images to use, by index
   --no-pills               Drop the benefit pills (for imagery that already has copy)
+  --mood calm|retail       Music bed; defaults to calm with --hero breathing
+  --hero breathing         Play the animated breathing demonstration through the
+                           first three acts, keeping the product shot for the offer
   --pain "<text>"          The problem the hook opens on
   --benefit "<text>"       The result the product delivers
   --voiceover <file>       Mix a VO track in and duck the music under it
@@ -244,7 +247,9 @@ const main = async () => {
     voiceover = dest;
   }
 
+  const hero = args.hero === 'breathing' ? ('breathing' as const) : ('product' as const);
   const storyboard = buildStoryboard(product, {
+    hero,
     durationMs: args.duration ? Number(args.duration) * 1000 : brief.durationMs,
     voiceover,
     lines: brief.lines,
@@ -258,10 +263,15 @@ const main = async () => {
 
   // ---- 4. Audio ---------------------------------------------------------
   console.log('▸ rendering audio bed');
+  // The animated demonstration is a calm-product pitch; an upbeat retail bed
+  // under it works against the message, so it flips the default.
+  const mood: Mood = args.mood === 'calm' || args.mood === 'retail' ? args.mood : hero === 'breathing' ? 'calm' : 'retail';
+  console.log(`  mood: ${mood}`);
   renderAllAudio(
     path.join(ROOT, 'public/audio'),
     storyboard.durationMs / 1000 + 0.5,
     storyboard.scenes.map((s) => s.fromMs / storyboard.durationMs),
+    mood,
   );
 
   // ---- 5. Persist the storyboard ---------------------------------------

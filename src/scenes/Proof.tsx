@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Badge } from '../components/Badge';
 import { KineticCaptions } from '../components/KineticCaptions';
-import { ProductStage } from '../components/ProductStage';
+import { SceneBackdrop } from '../components/SceneBackdrop';
 import { ReviewCard } from '../components/ReviewCard';
 import { SafeArea } from '../components/SafeArea';
 import { Scrim } from '../components/Scrim';
@@ -22,16 +22,8 @@ export const Proof: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
 
   return (
     <AbsoluteFill>
-      <ProductStage
-        shot={product.images[scene.imageIndex]}
-        backdrop={product.backdrops[scene.imageIndex]}
-        isCutout={product.cutouts[scene.imageIndex] ?? true}
-        kenBurns={scene.kenBurns}
-        palette={palette}
-        scale={0.48}
-        offsetY={-0.13}
-      />
-      <Scrim from="bottom" strength={0.86} />
+      <SceneBackdrop scene={scene} sb={sb} palette={palette} scale={0.48} offsetY={-0.13} push={0.35} />
+      <Scrim from="bottom" strength={scene.visual === 'breathing' ? 0.58 : 0.86} />
 
       <div
         dir={sb.dir}

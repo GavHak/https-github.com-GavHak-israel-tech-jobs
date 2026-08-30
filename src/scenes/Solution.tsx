@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Badge } from '../components/Badge';
 import { KineticCaptions } from '../components/KineticCaptions';
-import { ProductStage } from '../components/ProductStage';
+import { SceneBackdrop } from '../components/SceneBackdrop';
 import { SafeArea } from '../components/SafeArea';
 import { Scrim } from '../components/Scrim';
 import type { SceneProps } from './SceneProps';
@@ -17,16 +17,8 @@ export const Solution: React.FC<SceneProps> = ({ scene, sb, layout, palette }) =
 
   return (
     <AbsoluteFill>
-      <ProductStage
-        shot={product.images[scene.imageIndex]}
-        backdrop={product.backdrops[scene.imageIndex]}
-        isCutout={product.cutouts[scene.imageIndex] ?? true}
-        kenBurns={scene.kenBurns}
-        palette={palette}
-        scale={0.66}
-        offsetY={-0.09}
-      />
-      <Scrim from="bottom" strength={0.82} />
+      <SceneBackdrop scene={scene} sb={sb} palette={palette} scale={0.66} offsetY={-0.09} showGuide />
+      <Scrim from="bottom" strength={scene.visual === 'breathing' ? 0.52 : 0.82} />
 
       {/*
         Benefit pills ladder up the side while the product holds the frame.

@@ -1,5 +1,5 @@
 import { copyFor } from './copy';
-import type { Caption, DuckWindow, KenBurns, Product, Scene, Storyboard } from './types';
+import type { Caption, DuckWindow, KenBurns, Product, Scene, SceneVisual, Storyboard } from './types';
 
 export interface StoryboardOptions {
   fps?: number;
@@ -10,6 +10,12 @@ export interface StoryboardOptions {
   lines?: Partial<Record<Scene['id'], string>>;
   pain?: string;
   benefit?: string;
+  /**
+   * 'breathing' plays the animated demonstration through the first three acts
+   * and keeps the real product shot for the offer, where the buyer needs to
+   * see the thing they are paying for.
+   */
+  hero?: 'product' | 'breathing';
 }
 
 /** Relative weight of each act in the Meta direct-response formula. */
@@ -190,8 +196,11 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
     const sceneDuration = isLast ? durationMs - cursor : roundToFrame(raw, fps);
     const line = opts.lines?.[id] ?? defaultLines[id];
 
+    const visual: SceneVisual = opts.hero === 'breathing' && id !== 'offer' ? 'breathing' : 'product';
+
     scenes.push({
       id,
+      visual,
       fromMs: cursor,
       durationMs: sceneDuration,
       headline: headlines[id].headline,

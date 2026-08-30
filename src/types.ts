@@ -80,8 +80,13 @@ export type KenBurns = {
   toY: number;
 };
 
+/** What fills the frame behind a scene's copy. */
+export type SceneVisual = 'product' | 'breathing';
+
 export interface Scene {
   id: SceneId;
+  /** Defaults to 'product'. */
+  visual?: SceneVisual;
   fromMs: number;
   durationMs: number;
   headline: string;
