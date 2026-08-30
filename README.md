@@ -149,6 +149,15 @@ longer and darker on the exhale. Breath you hear that does not match breath you
 see reads as a sound effect looking for a picture, so the two share their
 numbers rather than each keeping their own.
 
+`--breath-file <recording>` swaps that synthesis for a real recording. The
+track is looped to length a whole number of breaths at a time and crossfaded,
+so the rhythm carries over the seam; its cycle is then measured by
+autocorrelating the amplitude envelope, and the animation retimes itself to
+that period and phase. A doll visibly out of step with the breath you can hear
+is worse than no breath at all, so when no clear rhythm is found the pipeline
+says so and leaves the animation on its own cycle rather than locking to a
+number that means nothing.
+
 `--hero breathing` also flips the music bed to `calm` — a slow pad and a sparse
 music-box figure with no drums. Override either way with `--mood`.
 

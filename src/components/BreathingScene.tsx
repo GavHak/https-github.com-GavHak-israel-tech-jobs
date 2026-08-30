@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
-import { breathAt } from '../breath';
+import { breathAt, type BreathTiming } from '../breath';
 
 /**
  * The product demonstration, drawn rather than filmed: a child holding the
@@ -20,6 +20,8 @@ export interface BreathingSceneProps {
   push?: number;
   /** Pixels to raise the figure, to clear copy in the lower third. */
   lift?: number;
+  /** Retimes the cycle to a recording's rhythm. */
+  timing?: BreathTiming;
 }
 
 const STARS = [
@@ -33,12 +35,13 @@ export const BreathingScene: React.FC<BreathingSceneProps> = ({
   showGuide,
   push = 0,
   lift = 0,
+  timing,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = originMs + (frame / fps) * 1000;
 
-  const breath = breathAt(ms);
+  const breath = breathAt(ms, timing);
 
   // Fade the whole scene up rather than cutting to a lit frame.
   const entry = interpolate(frame, [0, 26], [0, 1], { extrapolateRight: 'clamp' });

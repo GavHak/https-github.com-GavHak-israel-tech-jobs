@@ -30,6 +30,7 @@ export const SceneBackdrop: React.FC<{
         showGuide={showGuide}
         push={push}
         lift={lift}
+        timing={sb.audio.breathTiming}
       />
     );
   }

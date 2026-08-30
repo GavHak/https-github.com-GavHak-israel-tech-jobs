@@ -16,6 +16,10 @@ export interface StoryboardOptions {
    * see the thing they are paying for.
    */
   hero?: 'product' | 'breathing';
+  /** Supplied when the breath bed is a real recording rather than synthesised. */
+  breathTiming?: { periodMs: number; phaseMs: number };
+  /** Overrides the synthesised bed's public path. */
+  breathFile?: string;
 }
 
 /** Relative weight of each act in the Meta direct-response formula. */
@@ -267,8 +271,9 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
       voiceover: opts.voiceover,
       // Only with the animation: breath you hear without breath you see is a
       // sound effect looking for a picture.
-      breath: opts.hero === 'breathing' ? 'audio/breath.wav' : undefined,
+      breath: opts.hero === 'breathing' ? opts.breathFile ?? 'audio/breath.wav' : undefined,
       breathGain: 0.6,
+      breathTiming: opts.hero === 'breathing' ? opts.breathTiming : undefined,
       duckWindows,
       sfx: { whoosh: 'audio/whoosh.wav', pop: 'audio/pop.wav', impact: 'audio/impact.wav' },
     },

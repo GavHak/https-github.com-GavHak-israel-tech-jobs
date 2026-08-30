@@ -12,6 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderAllAudio, type Mood } from './audio';
+import { prepareBreathTrack } from './breath-track';
 import { installProxy } from './http';
 import { prepareImages } from './assets';
 import { ensureFonts } from './fonts';
@@ -68,6 +69,8 @@ Options
                            three benefit labels and leader lines
   --no-cutout              Keep photo backgrounds instead of knocking them out
   --no-pills               Drop the benefit pills (for imagery that already has copy)
+  --breath-file <file>     Use a real breathing recording as the bed instead of
+                           the synthesised one; the animation retimes to it
   --mood calm|retail       Music bed; defaults to calm with --hero breathing
   --hero breathing         Play the animated breathing demonstration through the
                            first three acts, keeping the product shot for the offer
@@ -274,8 +277,24 @@ const main = async () => {
   }
 
   const hero = args.hero === 'breathing' ? ('breathing' as const) : ('product' as const);
+  // A real recording replaces the synthesised bed, and its measured rhythm
+  // retimes the animation so picture and sound breathe together.
+  let breathTiming: { periodMs: number; phaseMs: number } | undefined;
+  if (args['breath-file']) {
+    if (hero !== 'breathing') throw new Error('--breath-file only applies with --hero breathing');
+    const seconds = (args.duration ? Number(args.duration) : (brief.durationMs ?? 24000) / 1000) + 0.5;
+    const track = prepareBreathTrack(String(args['breath-file']), ROOT, seconds);
+    if (track.periodMs) {
+      breathTiming = { periodMs: track.periodMs, phaseMs: track.phaseMs };
+      console.log(`  breath: ${(track.periodMs / 1000).toFixed(1)}s per cycle, from the recording`);
+    } else {
+      console.log('  breath: no clear rhythm found in the recording; animation keeps its own cycle');
+    }
+  }
+
   const storyboard = buildStoryboard(product, {
     hero,
+    breathTiming,
     durationMs: args.duration ? Number(args.duration) * 1000 : brief.durationMs,
     voiceover,
     lines: brief.lines,
@@ -298,7 +317,7 @@ const main = async () => {
     storyboard.durationMs / 1000 + 0.5,
     storyboard.scenes.map((s) => s.fromMs / storyboard.durationMs),
     mood,
-    hero === 'breathing',
+    hero === 'breathing' && !args['breath-file'],
   );
 
   // ---- 5. Persist the storyboard ---------------------------------------
