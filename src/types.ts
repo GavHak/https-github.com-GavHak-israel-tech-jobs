@@ -128,7 +128,7 @@ export interface Storyboard {
      * Rhythm of the breath bed, when it came from a recording. The animation
      * retimes itself to this so the doll breathes with what you hear.
      */
-    breathTiming?: { periodMs: number; phaseMs: number };
+    breathTiming?: { periodMs?: number; phaseMs?: number; cycles?: number[] };
     duckWindows: DuckWindow[];
     sfx: { whoosh: string; pop: string; impact: string };
   };

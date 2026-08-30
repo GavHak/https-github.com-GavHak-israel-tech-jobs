@@ -312,13 +312,20 @@ const main = async () => {
   // under it works against the message, so it flips the default.
   const mood: Mood = args.mood === 'calm' || args.mood === 'retail' ? args.mood : hero === 'breathing' ? 'calm' : 'retail';
   console.log(`  mood: ${mood}`);
-  renderAllAudio(
+  const bed = renderAllAudio(
     path.join(ROOT, 'public/audio'),
     storyboard.durationMs / 1000 + 0.5,
     storyboard.scenes.map((s) => s.fromMs / storyboard.durationMs),
     mood,
     hero === 'breathing' && !args['breath-file'],
   );
+
+  // The synthesised bed varies each breath, so the animation follows its actual
+  // cycle boundaries rather than an average. Assigned after the fact because
+  // the bed needs the storyboard's final duration to exist at all.
+  if (bed) {
+    storyboard.audio.breathTiming = { cycles: bed.cycles };
+  }
 
   // ---- 5. Persist the storyboard ---------------------------------------
   const outDir = path.resolve(String(args.out ?? path.join(ROOT, 'output')));

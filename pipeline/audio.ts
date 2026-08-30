@@ -332,50 +332,112 @@ export const renderImpact = (file: string) => {
   writeWav(file, buf);
 };
 
+/** Two-pole resonator - one formant of the airway. */
+const resonator = (freqHz: number, bandwidthHz: number) => {
+  const r = Math.exp((-Math.PI * bandwidthHz) / SAMPLE_RATE);
+  const theta = (2 * Math.PI * freqHz) / SAMPLE_RATE;
+  const b1 = 2 * r * Math.cos(theta);
+  const b2 = -r * r;
+  const a0 = (1 - r) * Math.sqrt(1 - 2 * r * Math.cos(2 * theta) + r * r);
+  let y1 = 0;
+  let y2 = 0;
+  return (x: number) => {
+    const y = a0 * x + b1 * y1 + b2 * y2;
+    y2 = y1;
+    y1 = y;
+    return y;
+  };
+};
+
 /**
- * Soft sleeping breath, locked to the same cycle the animation runs on.
+ * Deterministic jitter, so a re-render produces the same breathing.
  *
- * Band-passed noise shaped per phase: the inhale is quieter and brighter, the
- * exhale longer, darker and a touch louder, with a gap between them. It sits
- * well below the music - it should register as presence, not as a sound effect.
+ * mulberry32 rather than a plain LCG: taking every third draw off an LCG for
+ * the cycle lengths gave a visibly clustered spread, which is exactly the
+ * regularity this is here to avoid.
  */
-export const renderBreathBed = (file: string, durationSeconds: number) => {
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) >>> 0;
+  let t = seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+export interface BreathBed {
+  /** Start time of every cycle, for the animation to follow. */
+  cycles: number[];
+}
+
+/**
+ * Soft sleeping breath.
+ *
+ * Noise through three airway formants rather than one band: a low chest
+ * resonance, a mid, and the airflow hiss on top, mixed differently for the
+ * inhale (brighter, shorter) and the exhale (darker, longer, with a pause
+ * before it). Every cycle varies a little in length, loudness and brightness,
+ * because a breath that repeats identically is the clearest tell that nobody
+ * is breathing. The cycle boundaries come back out so the picture can follow
+ * the same irregular rhythm.
+ */
+export const renderBreathBed = (file: string, durationSeconds: number): BreathBed => {
   const buf = makeBuffer(durationSeconds + 0.5);
   const n = buf.l.length;
+  const rand = seeded(20240830);
 
-  let lp = 0;
-  let hp = 0;
+  // Plan the breaths first: length, loudness and brightness per cycle.
+  const cycles: number[] = [];
+  const plan: { start: number; period: number; gain: number; bright: number }[] = [];
+  let t = 0;
+  const limit = durationSeconds * 1000 + 8000;
+  while (t < limit) {
+    // Relaxed breathing wanders by more than a few percent cycle to cycle.
+    const period = CYCLE_MS * (0.85 + rand() * 0.3);
+    cycles.push(t);
+    plan.push({ start: t, period, gain: 0.82 + rand() * 0.36, bright: 0.78 + rand() * 0.44 });
+    t += period;
+  }
+  cycles.push(t);
+
+  const low = resonator(430, 240);
+  const mid = resonator(1180, 620);
+  const air = resonator(2700, 1500);
+
+  let idx = 0;
   for (let i = 0; i < n; i++) {
     const ms = (i / SAMPLE_RATE) * 1000;
-    const t = cyclePos(ms);
+    while (idx < plan.length - 1 && ms >= plan[idx + 1].start) idx++;
+    const c = plan[idx];
+    const local = ms - c.start;
+    const inhaleMs = c.period * (INHALE_MS / CYCLE_MS);
 
-    let env = 0;
-    let cutoff = 0.06;
-    if (t < INHALE_MS) {
-      // Rise and fall across the inhale, brightening as it fills.
-      const p = t / INHALE_MS;
-      env = Math.sin(Math.PI * p) ** 1.7 * 0.55;
-      cutoff = 0.05 + 0.05 * p;
+    let env: number;
+    let airMix: number;
+    let lowMix: number;
+    if (local < inhaleMs) {
+      const p = local / inhaleMs;
+      env = Math.sin(Math.PI * p) ** 1.7 * 0.5;
+      airMix = 0.55 + 0.25 * p; // draws brighter as it fills
+      lowMix = 0.5;
     } else {
-      const p = (t - INHALE_MS) / EXHALE_MS;
-      // A short gap, then a long darker release.
-      const shaped = p < 0.12 ? 0 : (p - 0.12) / 0.88;
-      env = Math.sin(Math.PI * shaped) ** 1.25 * Math.exp(-shaped * 0.7) * 0.72;
-      cutoff = 0.055 - 0.025 * shaped;
+      const p = (local - inhaleMs) / (c.period - inhaleMs);
+      // A beat of silence, then a long darker release.
+      const shaped = p < 0.14 ? 0 : (p - 0.14) / 0.86;
+      env = Math.sin(Math.PI * shaped) ** 1.2 * Math.exp(-shaped * 0.6) * 0.66;
+      airMix = 0.3 - 0.14 * shaped;
+      lowMix = 0.78 + 0.18 * shaped;
     }
+    env *= c.gain;
 
     const noise = Math.random() * 2 - 1;
-    lp += cutoff * (noise - lp);
-    // Subtract a slower follower to cut the rumble and leave a breathy band.
-    hp += 0.006 * (lp - hp);
-    const band = lp - hp;
+    const v =
+      (low(noise) * lowMix + mid(noise) * 0.42 + air(noise) * airMix * c.bright) * env * 0.5;
 
-    const v = band * env;
-    add(buf, i, v * 0.94, v);
+    // A hair of stereo width, so it sits around the viewer rather than in a dot.
+    add(buf, i, v * 0.92, v * 1.0);
   }
 
-  // Fade the very start and end so a loop point is never audible.
-  const fade = Math.floor(0.6 * SAMPLE_RATE);
+  const fade = Math.floor(0.7 * SAMPLE_RATE);
   for (let i = 0; i < n; i++) {
     let g = 1;
     if (i < fade) g *= i / fade;
@@ -385,9 +447,9 @@ export const renderBreathBed = (file: string, durationSeconds: number) => {
     buf.r[i] *= g;
   }
 
-  normalise(buf, 0.6);
+  normalise(buf, 0.66);
   writeWav(file, buf);
-  return CYCLE_MS;
+  return { cycles };
 };
 
 export const renderAllAudio = (
@@ -396,10 +458,10 @@ export const renderAllAudio = (
   sectionStarts?: number[],
   mood: Mood = 'retail',
   breath = false,
-) => {
+): BreathBed | null => {
   renderMusic(`${dir}/music.wav`, { durationSeconds, sectionStarts, mood });
   renderWhoosh(`${dir}/whoosh.wav`);
   renderPop(`${dir}/pop.wav`);
   renderImpact(`${dir}/impact.wav`);
-  if (breath) renderBreathBed(`${dir}/breath.wav`, durationSeconds);
+  return breath ? renderBreathBed(`${dir}/breath.wav`, durationSeconds) : null;
 };

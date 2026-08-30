@@ -149,6 +149,14 @@ longer and darker on the exhale. Breath you hear that does not match breath you
 see reads as a sound effect looking for a picture, so the two share their
 numbers rather than each keeping their own.
 
+The synthesis runs noise through three airway formants - a low chest
+resonance, a mid, and the airflow hiss - mixed differently for the inhale
+(brighter, shorter) and the exhale (darker, longer, after a beat of silence).
+Every cycle varies in length, loudness and brightness, because a breath that
+repeats identically is the clearest tell that nobody is breathing. The bed
+hands its cycle boundaries back to the storyboard so the animation follows the
+same irregular rhythm rather than an average of it.
+
 `--breath-file <recording>` swaps that synthesis for a real recording. The
 track is looped to length a whole number of breaths at a time and crossfaded,
 so the rhythm carries over the seam; its cycle is then measured by

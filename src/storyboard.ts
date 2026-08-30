@@ -17,7 +17,7 @@ export interface StoryboardOptions {
    */
   hero?: 'product' | 'breathing';
   /** Supplied when the breath bed is a real recording rather than synthesised. */
-  breathTiming?: { periodMs: number; phaseMs: number };
+  breathTiming?: { periodMs?: number; phaseMs?: number; cycles?: number[] };
   /** Overrides the synthesised bed's public path. */
   breathFile?: string;
 }
