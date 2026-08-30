@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-30T04:35:21.586Z",
+  "lang": "he",
+  "dir": "rtl",
+  "fps": 60,
+  "durationMs": 20000,
+  "product": {
+    "handle": "בובת-קואלה-נושמת",
+    "title": "בובת קואלה נושמת",
+    "currency": "ILS",
+    "currencySymbol": "₪",
+    "price": 149,
+    "compareAtPrice": 199,
+    "reviews": [],
+    "features": [],
+    "badges": [],
+    "promoCode": "KOALA",
+    "freeShipping": true,
+    "images": [
+      "products/בובת-קואלה-נושמת/shot-0.png",
+      "products/בובת-קואלה-נושמת/shot-1.png",
+      "products/בובת-קואלה-נושמת/shot-2.png",
+      "products/בובת-קואלה-נושמת/shot-3.png"
+    ],
+    "backdrops": [
+      "products/בובת-קואלה-נושמת/backdrop-0.jpg",
+      "products/בובת-קואלה-נושמת/backdrop-1.jpg",
+      "products/בובת-קואלה-נושמת/backdrop-2.jpg",
+      "products/בובת-קואלה-נושמת/backdrop-3.jpg"
+    ],
+    "cutouts": [
+      true,
+      true,
+      false,
+      true
+    ],
+    "accent": "#007f7f",
+    "accentDark": "#00353a",
+    "lang": "he"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "fromMs": 0,
+      "durationMs": 2600,
+      "headline": "עדיין מתמודדים עם אותה שגרה מעייפת?",
+      "subline": "שדרוג שמרגישים כבר ביום הראשון. תוך שניות.",
+      "imageIndex": 0,
+      "kenBurns": {
+        "fromScale": 1.18,
+        "toScale": 1.03,
+        "fromX": -3,
+        "toX": 1,
+        "fromY": 2,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "עדיין מתמודדים עם",
+          "fromMs": 266.6666666666667,
+          "toMs": 1333.3333333333335,
+          "emphasis": false
+        },
+        {
+          "text": "אותה שגרה מעייפת?",
+          "fromMs": 1266.6666666666667,
+          "toMs": 2350,
+          "emphasis": true
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "solution",
+      "fromMs": 2600,
+      "durationMs": 8400,
+      "headline": "הכירו את בובת קואלה נושמת",
+      "subline": "שדרוג שמרגישים כבר ביום הראשון",
+      "imageIndex": 1,
+      "kenBurns": {
+        "fromScale": 1.02,
+        "toScale": 1.16,
+        "fromX": 2,
+        "toX": -2,
+        "fromY": -1,
+        "toY": 2
+      },
+      "captions": [
+        {
+          "text": "הכירו את בובת",
+          "fromMs": 2866.666666666667,
+          "toMs": 4766.666666666667,
+          "emphasis": false
+        },
+        {
+          "text": "קואלה נושמת.",
+          "fromMs": 4716.666666666667,
+          "toMs": 6466.666666666667,
+          "emphasis": false
+        },
+        {
+          "text": "שדרוג שמרגישים כבר",
+          "fromMs": 6416.666666666667,
+          "toMs": 9033.333333333334,
+          "emphasis": false
+        },
+        {
+          "text": "ביום הראשון.",
+          "fromMs": 8966.666666666668,
+          "toMs": 10733.333333333334,
+          "emphasis": false
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "proof",
+      "fromMs": 11000,
+      "durationMs": 4000.0000000000005,
+      "headline": "רב מכר",
+      "imageIndex": 2,
+      "kenBurns": {
+        "fromScale": 1.14,
+        "toScale": 1.02,
+        "fromX": -2,
+        "toX": 2,
+        "fromY": 1,
+        "toY": -2
+      },
+      "captions": [
+        {
+          "text": "רב מכר",
+          "fromMs": 11266.666666666668,
+          "toMs": 14733.333333333334,
+          "emphasis": false
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "offer",
+      "fromMs": 15000,
+      "durationMs": 5000,
+      "headline": "חסכו 25% היום",
+      "subline": "משלוח חינם",
+      "imageIndex": 3,
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.14,
+        "fromX": 0,
+        "toX": 0,
+        "fromY": 1,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "חסכו 25% היום.",
+          "fromMs": 15266.666666666668,
+          "toMs": 16950,
+          "emphasis": true
+        },
+        {
+          "text": "קוד הנחה KOALA.",
+          "fromMs": 16883.333333333336,
+          "toMs": 18700,
+          "emphasis": false
+        },
+        {
+          "text": "קנו עכשיו",
+          "fromMs": 18633.333333333336,
+          "toMs": 19733.333333333336,
+          "emphasis": false
+        }
+      ],
+      "sfx": "pop"
+    }
+  ],
+  "audio": {
+    "music": "audio/music.wav",
+    "musicGain": 0.5,
+    "duckWindows": [
+      {
+        "fromMs": 146.66666666666669,
+        "toMs": 2530,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 2746.666666666667,
+        "toMs": 10913.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 11146.666666666668,
+        "toMs": 14913.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 15146.666666666668,
+        "toMs": 19913.333333333336,
+        "gain": 0.5
+      }
+    ],
+    "sfx": {
+      "whoosh": "audio/whoosh.wav",
+      "pop": "audio/pop.wav",
+      "impact": "audio/impact.wav"
+    }
+  }
+}

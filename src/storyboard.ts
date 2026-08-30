@@ -20,6 +20,21 @@ const ACT_WEIGHTS: Record<Scene['id'], number> = {
   offer: 0.21,
 };
 
+/**
+ * When the product carries no rating, review count or reviews, act three has
+ * nothing to say. Rather than hold an empty frame for a third of the ad, the
+ * time goes to the product and the offer.
+ */
+const ACT_WEIGHTS_NO_PROOF: Record<Scene['id'], number> = {
+  hook: 0.13,
+  solution: 0.42,
+  proof: 0.2,
+  offer: 0.25,
+};
+
+export const hasSocialProof = (p: Product): boolean =>
+  Boolean(p.rating || p.reviewCount || p.reviews.length);
+
 const KEN_BURNS: Record<Scene['id'], KenBurns> = {
   // Punch-in from a slightly offset frame: motion inside the first 2 seconds.
   hook: { fromScale: 1.18, toScale: 1.03, fromX: -3, toX: 1, fromY: 2, toY: -1 },
@@ -140,12 +155,13 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
   };
 
   const ids: Scene['id'][] = ['hook', 'solution', 'proof', 'offer'];
+  const weights = hasSocialProof(product) ? ACT_WEIGHTS : ACT_WEIGHTS_NO_PROOF;
   const scenes: Scene[] = [];
   let cursor = 0;
 
   ids.forEach((id, i) => {
     const isLast = i === ids.length - 1;
-    const raw = durationMs * ACT_WEIGHTS[id];
+    const raw = durationMs * weights[id];
     const sceneDuration = isLast ? durationMs - cursor : roundToFrame(raw, fps);
     const line = opts.lines?.[id] ?? defaultLines[id];
 

@@ -46,6 +46,7 @@ export const Proof: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
         }}
       >
         {/* Chipped, because act three often puts a bright photo card behind it. */}
+        {product.rating ? (
         <div
           style={{
             display: 'inline-flex',
@@ -57,12 +58,15 @@ export const Proof: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
           }}
         >
           <StarRating
-            rating={product.rating ?? 5}
+            rating={product.rating}
             size={layout.star}
             palette={palette}
-            label={product.rating ? t.ratingLabel(product.rating) : undefined}
+            label={t.ratingLabel(product.rating)}
           />
         </div>
+        ) : (
+          <span />
+        )}
         {product.badges[0] ? (
           <Badge text={product.badges[0]} size={layout.badge} palette={palette} variant="gold" delay={14} />
         ) : null}

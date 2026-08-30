@@ -68,6 +68,28 @@ characters), and `--lang` overrides it.
 --crf <n>                x264 quality, lower is better, default 20
 ```
 
+## Running it against your own store
+
+Scrape the live page — this is the whole job when the store is reachable:
+
+```bash
+npm run ad -- \
+  --url 'https://furrybuddyil.com/products/furrbuddy%E2%84%A2-the-relief-doll' \
+  --lang he --duration 20 --formats feed --free-shipping
+```
+
+No network to the store? Drop the product photos in a folder and pass the
+numbers directly — no brief file needed:
+
+```bash
+npm run ad -- --dir ./photos \
+  --title "בובת קואלה נושמת" --price 149 --compare-at 199 --currency ILS \
+  --lang he --duration 20 --formats feed --free-shipping --promo KOALA
+```
+
+For full control over copy, reviews and badges, write a brief instead — copy
+`products/template/product.json` and pass it with `--product`.
+
 ## The creative formula
 
 Four acts, sized as a fraction of the total runtime, following Meta's
@@ -83,6 +105,11 @@ direct-response structure:
 Copy is generated per language from the brief (`pain`, `benefit`, `features`,
 `reviews`), and any act's line can be overridden verbatim via `lines` in the
 brief.
+
+Nothing is invented on the product's behalf: with no rating the star row is
+omitted rather than defaulted to five, and with no rating, review count or
+reviews at all the proof act shrinks to 20% and hands its time to the product
+and the offer, so the ad never holds an empty frame.
 
 ## Safe zones
 
