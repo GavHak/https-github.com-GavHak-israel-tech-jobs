@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-29T22:44:46.235Z",
+  "lang": "he",
+  "dir": "rtl",
+  "fps": 60,
+  "durationMs": 20000,
+  "product": {
+    "handle": "aquavia-750",
+    "title": "AQUAVIA 750",
+    "brand": "AQUAVIA",
+    "tagline": "מים קרים כקרח, 24 שעות",
+    "description": "בקבוק תרמי בוואקום כפול מנירוסטה 316, שומר על קור עד 24 שעות ועל חום עד 12 שעות.",
+    "currency": "ILS",
+    "currencySymbol": "₪",
+    "price": 199,
+    "compareAtPrice": 249,
+    "rating": 4.8,
+    "reviewCount": 3127,
+    "reviews": [
+      {
+        "author": "נועה ל., תל אביב",
+        "rating": 5,
+        "text": "מילאתי בשש בבוקר, בחצות עדיין היו קוביות קרח."
+      },
+      {
+        "author": "איתי ב., חיפה",
+        "rating": 5,
+        "text": "נזרק לי בתיק כל יום וטיפה אחת לא דלפה."
+      }
+    ],
+    "features": [
+      "24 שעות קור",
+      "נירוסטה 316",
+      "אטום ב-100%"
+    ],
+    "badges": [
+      "רב מכר"
+    ],
+    "promoCode": "COLD40",
+    "freeShipping": true,
+    "ctaUrl": "https://example.com/products/aquavia-750",
+    "images": [
+      "products/aquavia-750/shot-0.png",
+      "products/aquavia-750/shot-1.png",
+      "products/aquavia-750/shot-2.png",
+      "products/aquavia-750/shot-3.png"
+    ],
+    "backdrops": [
+      "products/aquavia-750/backdrop-0.jpg",
+      "products/aquavia-750/backdrop-1.jpg",
+      "products/aquavia-750/backdrop-2.jpg",
+      "products/aquavia-750/backdrop-3.jpg"
+    ],
+    "cutouts": [
+      true,
+      true,
+      false,
+      true
+    ],
+    "accent": "#007f7f",
+    "accentDark": "#00353a",
+    "lang": "he"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "fromMs": 0,
+      "durationMs": 2600,
+      "headline": "עדיין מתמודדים עם מים פושרים כבר בצהריים?",
+      "subline": "מים קרים כקרח לאורך כל היום. תוך שניות.",
+      "imageIndex": 0,
+      "kenBurns": {
+        "fromScale": 1.18,
+        "toScale": 1.03,
+        "fromX": -3,
+        "toX": 1,
+        "fromY": 2,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "מים פושרים כבר בצהריים?",
+          "fromMs": 266.6666666666667,
+          "toMs": 2350,
+          "emphasis": true
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "solution",
+      "fromMs": 2600,
+      "durationMs": 6000,
+      "headline": "הכירו את AQUAVIA 750",
+      "subline": "מים קרים כקרח לאורך כל היום",
+      "imageIndex": 1,
+      "kenBurns": {
+        "fromScale": 1.02,
+        "toScale": 1.16,
+        "fromX": 2,
+        "toX": -2,
+        "fromY": -1,
+        "toY": 2
+      },
+      "captions": [
+        {
+          "text": "AQUAVIA 750 שומר על",
+          "fromMs": 2866.666666666667,
+          "toMs": 5700,
+          "emphasis": true
+        },
+        {
+          "text": "קור 24 שעות מלאות.",
+          "fromMs": 5650,
+          "toMs": 8333.333333333334,
+          "emphasis": true
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "proof",
+      "fromMs": 8600,
+      "durationMs": 7200.000000000001,
+      "headline": "3,127+ לקוחות מרוצים",
+      "subline": "\"מילאתי בשש בבוקר, בחצות עדיין היו קוביות קרח.\"",
+      "imageIndex": 2,
+      "kenBurns": {
+        "fromScale": 1.14,
+        "toScale": 1.02,
+        "fromX": -2,
+        "toX": 2,
+        "fromY": 1,
+        "toY": -2
+      },
+      "captions": [
+        {
+          "text": "3,127 לקוחות.",
+          "fromMs": 8866.666666666668,
+          "toMs": 11533.333333333334,
+          "emphasis": true
+        },
+        {
+          "text": "דירוג 4.8.",
+          "fromMs": 11466.666666666668,
+          "toMs": 13533.333333333334,
+          "emphasis": true
+        },
+        {
+          "text": "פשוט עובד.",
+          "fromMs": 13466.666666666668,
+          "toMs": 15533.333333333334,
+          "emphasis": false
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "offer",
+      "fromMs": 15800,
+      "durationMs": 4200,
+      "headline": "חסכו 20% היום",
+      "subline": "משלוח חינם",
+      "imageIndex": 3,
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.14,
+        "fromX": 0,
+        "toX": 0,
+        "fromY": 1,
+        "toY": -1
+      },
+      "captions": [
+        {
+          "text": "עכשיו ב-20% הנחה.",
+          "fromMs": 16066.666666666668,
+          "toMs": 17733.333333333336,
+          "emphasis": true
+        },
+        {
+          "text": "משלוח חינם.",
+          "fromMs": 17683.333333333336,
+          "toMs": 18783.333333333336,
+          "emphasis": false
+        },
+        {
+          "text": "קנו עכשיו.",
+          "fromMs": 18733.333333333336,
+          "toMs": 19733.333333333336,
+          "emphasis": false
+        }
+      ],
+      "sfx": "pop"
+    }
+  ],
+  "audio": {
+    "music": "audio/music.wav",
+    "musicGain": 0.5,
+    "duckWindows": [
+      {
+        "fromMs": 146.66666666666669,
+        "toMs": 2530,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 2746.666666666667,
+        "toMs": 8513.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 8746.666666666668,
+        "toMs": 15713.333333333334,
+        "gain": 0.62
+      },
+      {
+        "fromMs": 15946.666666666668,
+        "toMs": 19913.333333333336,
+        "gain": 0.5
+      }
+    ],
+    "sfx": {
+      "whoosh": "audio/whoosh.wav",
+      "pop": "audio/pop.wav",
+      "impact": "audio/impact.wav"
+    }
+  }
+}

@@ -154,6 +154,12 @@ const main = async () => {
   if (args.discount) brief.promoPercent = Number(args.discount);
   if (args['free-shipping']) brief.freeShipping = true;
   if (args.cta) brief.ctaLabel = String(args.cta);
+  if (!brief.price) {
+    throw new Error(
+      'No price on this product. Set "price" in the brief or pass --price <n> ' +
+        '(and --compare-at <n> if you want the discount seal).',
+    );
+  }
   const lang: Lang = (args.lang as Lang) ?? brief.lang ?? 'en';
   const handle = brief.handle ?? slugify(brief.title);
 
