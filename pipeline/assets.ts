@@ -197,32 +197,69 @@ const knockout = async (input: Buffer): Promise<Buffer | null> => {
 const toHex = (r: number, g: number, b: number) =>
   `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
 
-/** Pull a vivid, dark-enough accent out of the hero shot for the UI overlays. */
+/**
+ * Pull a vivid, dark-enough accent out of the hero shot for the UI overlays.
+ *
+ * By population, not by a single winning pixel. Scoring pixels individually and
+ * taking the argmax hands the whole palette to one colour-fringe artefact from
+ * the downsample - a grey koala on white returned pure green that way. Colours
+ * are bucketed, the heaviest saturated bucket wins, and its members are
+ * averaged, so the accent is a colour the product actually has a lot of.
+ */
 const paletteFrom = async (input: Buffer): Promise<{ accent: string; accentDark: string }> => {
   const { data, info } = await sharp(input)
-    .resize(64, 64, { fit: 'inside' })
-    .removeAlpha()
+    .resize(96, 96, { fit: 'inside' })
+    .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  let best = { score: -1, r: 37, g: 99, b: 235 };
+  const buckets = new Map<number, { n: number; r: number; g: number; b: number; sat: number }>();
   for (let i = 0; i < info.width * info.height; i++) {
-    const r = data[i * 3];
-    const g = data[i * 3 + 1];
-    const b = data[i * 3 + 2];
+    const o = i * 4;
+    // Transparent areas of a cutout are not part of the product.
+    if (data[o + 3] < 200) continue;
+
+    const r = data[o];
+    const g = data[o + 1];
+    const b = data[o + 2];
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     const sat = max === 0 ? 0 : (max - min) / max;
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    // Favour saturated mid-tones: pale or near-black pixels make poor accents.
-    const score = sat * 1.6 + (1 - Math.abs(lum - 0.48) * 2) * 0.8;
-    if (score > best.score) best = { score, r, g, b };
+    // Backdrop whites, shadows and near-greys make poor accents.
+    if (sat < 0.18 || lum < 0.12 || lum > 0.88) continue;
+
+    const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+    const cur = buckets.get(key) ?? { n: 0, r: 0, g: 0, b: 0, sat: 0 };
+    cur.n++;
+    cur.r += r;
+    cur.g += g;
+    cur.b += b;
+    cur.sat += sat;
+    buckets.set(key, cur);
   }
 
-  if (best.score < 0.45) best = { score: 1, r: 37, g: 99, b: 235 };
+  // A population floor first, then the most saturated bucket above it. Ranking
+  // by population alone returns the largest area, which on a plush toy is the
+  // fur - correct but inert; the accent should be the colour the product leads
+  // with. The floor is what keeps a downsample artefact from winning.
+  const all = [...buckets.values()];
+  const total = all.reduce((sum, b) => sum + b.n, 0);
+  const floor = total * 0.01;
+  const eligible = all.filter((b) => b.n >= floor);
+  const pool = eligible.length ? eligible : all;
+  const best = pool.reduce<typeof all[number] | null>(
+    (top, b) => (top === null || b.sat / b.n > top.sat / top.n ? b : top),
+    null,
+  );
+
+  const rgb = best
+    ? [best.r / best.n, best.g / best.n, best.b / best.n]
+    : [37, 99, 235]; // a neutral brand blue, when nothing in the shot qualifies
+
   return {
-    accent: toHex(best.r, best.g, best.b),
-    accentDark: toHex(best.r * 0.42, best.g * 0.42, best.b * 0.46),
+    accent: toHex(rgb[0], rgb[1], rgb[2]),
+    accentDark: toHex(rgb[0] * 0.42, rgb[1] * 0.42, rgb[2] * 0.46),
   };
 };
 

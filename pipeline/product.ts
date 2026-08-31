@@ -27,6 +27,7 @@ export const productBriefSchema = z.object({
   promoCode: z.string().optional(),
   promoPercent: z.number().min(1).max(95).optional(),
   freeShipping: z.boolean().default(false),
+  shippingLine: z.string().optional(),
   ctaLabel: z.string().optional(),
   ctaUrl: z.string().optional(),
   /** Local paths (relative to the brief) or absolute URLs. */

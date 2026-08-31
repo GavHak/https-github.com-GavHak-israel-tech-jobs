@@ -61,6 +61,8 @@ Options
   --promo <CODE>           Promo code badge in the offer scene
   --discount <percent>     Force the discount seal percentage
   --free-shipping          Show the free-shipping badge
+  --shipping-line "<text>"   Exact shipping wording, used verbatim instead of
+                           the generated one
   --cta "<label>"          Override the CTA button label
   --variants all|available|0,2|<id>   Which variants to advertise. With more than
                            one variant and no choice made, the pipeline lists
@@ -262,6 +264,10 @@ const main = async () => {
   if (args.promo) brief.promoCode = String(args.promo);
   if (args.discount) brief.promoPercent = Number(args.discount);
   if (args['free-shipping']) brief.freeShipping = true;
+  if (args['shipping-line']) {
+    brief.shippingLine = String(args['shipping-line']);
+    brief.freeShipping = true;
+  }
   if (args.cta) brief.ctaLabel = String(args.cta);
   // Storefront galleries are often mostly marketing infographics; --images
   // picks the shots worth putting on screen, by their index in the listing.
@@ -349,6 +355,7 @@ const main = async () => {
     promoCode: brief.promoCode,
     promoPercent: brief.promoPercent,
     freeShipping: brief.freeShipping,
+    shippingLine: brief.shippingLine,
     ctaLabel: brief.ctaLabel,
     ctaUrl: brief.ctaUrl,
     images: shots,

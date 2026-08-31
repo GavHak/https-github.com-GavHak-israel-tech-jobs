@@ -65,6 +65,7 @@ export const Proof: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
       </div>
 
       <SafeArea layout={layout} dir={sb.dir} justify="flex-end">
+        {scene.headline ? (
         <span
           style={{
             fontSize: layout.subline * 1.14,
@@ -77,6 +78,7 @@ export const Proof: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
         >
           {scene.headline}
         </span>
+        ) : null}
         {review ? (
           <ReviewCard review={review} layout={layout} palette={palette} delay={30} dir={sb.dir} />
         ) : null}

@@ -1,0 +1,46 @@
+{
+  "_source": [
+    "Planetica DRAFT 10501535859003. Every value here is copied from",
+    "data/processed/shopify_10501535859003_analysis.json and the approved copy",
+    "contract in copy/dsers_2026-08.json. Do not edit by hand - re-derive from",
+    "those files. See docs/agents/VIDEO_AD_RULES.md.",
+    "Images: gallery [7] grey and [6] pink are the only clean product shots;",
+    "the rest are supplier infographics with English claims burned in, including",
+    "two the owner explicitly refused (Fall asleep in seconds / Instant stress relief).",
+    "Accent is Planetica brand gold #d4a84a, read from the theme and",
+    "description_generator.js (brand-green #3f5147, warm ink #26221b) - not",
+    "from the automatic palette extractor, which is only a fallback."
+  ],
+  "handle": "planetica-calmkoala",
+  "title": "CalmKoala",
+  "brand": "Planetica",
+  "lang": "he",
+  "tagline": "חיבוק שנושם לאט",
+  "currency": "ILS",
+  "price": 179.9,
+  "compareAtPrice": 287,
+  "reviews": [],
+  "features": [
+    "נשימה איטית ומחזורית",
+    "אור לילה רך",
+    "מוזיקה מרגיעה לשינה"
+  ],
+  "badges": [],
+  "freeShipping": true,
+  "shippingLine": "משלוח חינם לכל הארץ",
+  "ctaUrl": "https://planetica.co.il/products/calmkoala",
+  "images": [
+    "https://cdn.shopify.com/s/files/1/0905/0151/3531/files/S0c5e666451a348769542f4d0fbaf2804E.webp?v=1784704553",
+    "https://cdn.shopify.com/s/files/1/0905/0151/3531/files/S0a43d2b21fd64327b6cdc97d62b039519.webp?v=1784704553"
+  ],
+  "pain": "הרגע שבו קשה להאט, גם לילדים וגם למבוגרים",
+  "benefit": "חיבוק שנושם לאט",
+  "lines": {
+    "hook": "רגע לפני השינה — חיבוק שנושם לאט",
+    "solution": "תנועת נשימה איטית ומחזורית שמזמינה להאט את קצב הנשימה.",
+    "proof": "האטה של קצב הנשימה היא אחת משיטות ההרגעה הנחקרות ביותר, ומחקרים מראים שהיא מפחיתה מדדי מתח ודריכות בגוף.",
+    "offer": "37% הנחה. משלוח חינם לכל הארץ. קנו עכשיו."
+  },
+  "durationMs": 28000,
+  "accent": "#d4a84a"
+}

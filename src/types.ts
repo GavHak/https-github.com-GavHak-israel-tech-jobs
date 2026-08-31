@@ -50,6 +50,11 @@ export interface Product {
   promoCode?: string;
   promoPercent?: number;
   freeShipping?: boolean;
+  /**
+   * Exact shipping wording. Some stores hold an approved string that must not
+   * be paraphrased; when set it replaces the generated one verbatim.
+   */
+  shippingLine?: string;
   ctaLabel?: string;
   ctaUrl?: string;
   /** staticFile()-relative paths under public/. */

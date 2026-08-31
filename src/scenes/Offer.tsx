@@ -29,9 +29,9 @@ export const Offer: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
    */
   const calloutPlacements: Callout[] = product.callouts.slice(0, 3).map((text, i) =>
     [
-      { text, at: [0.82, 0.12] as [number, number], to: [0.6, 0.17] as [number, number] },
-      { text, at: [0.18, 0.28] as [number, number], to: [0.46, 0.33] as [number, number] },
-      { text, at: [0.82, 0.36] as [number, number], to: [0.54, 0.35] as [number, number] },
+      { text, at: [0.82, 0.12] as [number, number], to: [0.57, 0.16] as [number, number] },
+      { text, at: [0.18, 0.28] as [number, number], to: [0.45, 0.29] as [number, number] },
+      { text, at: [0.82, 0.36] as [number, number], to: [0.56, 0.33] as [number, number] },
     ][i],
   );
   const headlineIn = spring({ frame: frame - 2, fps, config: { damping: 13 } });
@@ -130,11 +130,20 @@ export const Offer: React.FC<SceneProps> = ({ scene, sb, layout, palette }) => {
             />
           ) : null}
           {product.freeShipping ? (
-            <Badge text={t.freeShipping} size={layout.badge} palette={palette} delay={42} />
+            <Badge
+              text={product.shippingLine ?? t.freeShipping}
+              size={layout.badge}
+              palette={palette}
+              delay={42}
+            />
           ) : null}
           {/* The subline is often the free-shipping line already on screen. */}
           <Badge
-            text={scene.subline && scene.subline !== t.freeShipping ? scene.subline : t.limited}
+            text={
+              scene.subline && scene.subline !== (product.shippingLine ?? t.freeShipping)
+                ? scene.subline
+                : t.limited
+            }
             size={layout.badge}
             palette={palette}
             delay={50}

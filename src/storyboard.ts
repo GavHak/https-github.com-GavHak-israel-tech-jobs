@@ -195,12 +195,17 @@ export const buildStoryboard = (product: Product, opts: StoryboardOptions = {}):
     hook: { headline: t.hook(pain), subline: t.hookBenefit(benefit) },
     solution: { headline: t.solutionKicker(product.title), subline: t.solutionSub(benefit) },
     proof: {
-      headline: product.reviewCount ? t.proofKicker(product.reviewCount) : t.bestSeller,
+      // No count, no badge, no headline. Falling back to "best seller" asserts
+      // a rank nothing in the product data supports - the same fabrication as
+      // defaulting the star row to five. The act's captions carry it instead.
+      headline: product.reviewCount
+        ? t.proofKicker(product.reviewCount)
+        : product.badges[0] ?? '',
       subline: topReview ? `"${topReview.text}"` : product.features[1],
     },
     offer: {
       headline: percent ? t.offerKicker(percent) : t.offerFallback,
-      subline: product.freeShipping ? t.freeShipping : t.limited,
+      subline: product.freeShipping ? product.shippingLine ?? t.freeShipping : t.limited,
     },
   };
 
