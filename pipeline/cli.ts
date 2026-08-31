@@ -76,6 +76,8 @@ Options
   --no-pills               Drop the benefit pills (for imagery that already has copy)
   --breath-file <file>     Use a real breathing recording as the bed instead of
                            the synthesised one; the animation retimes to it
+  --breath-tempo <factor>  Retime the recording, pitch preserved (0.5-2.0).
+                           A found recording is rarely at the pace you want.
   --mood calm|retail       Music bed; defaults to calm with --hero breathing
   --hero breathing         Play the animated breathing demonstration through the
                            first three acts, keeping the product shot for the offer
@@ -383,7 +385,8 @@ const main = async () => {
   if (args['breath-file']) {
     if (hero !== 'breathing') throw new Error('--breath-file only applies with --hero breathing');
     const seconds = (args.duration ? Number(args.duration) : (brief.durationMs ?? 24000) / 1000) + 0.5;
-    const track = prepareBreathTrack(String(args['breath-file']), ROOT, seconds);
+    const tempo = args['breath-tempo'] ? Number(args['breath-tempo']) : undefined;
+    const track = prepareBreathTrack(String(args['breath-file']), ROOT, seconds, tempo);
     if (track.periodMs) {
       breathTiming = { periodMs: track.periodMs, phaseMs: track.phaseMs };
       console.log(`  breath: ${(track.periodMs / 1000).toFixed(1)}s per cycle, from the recording`);

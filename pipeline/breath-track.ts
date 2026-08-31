@@ -22,13 +22,29 @@ export interface BreathTrack {
   phaseMs: number;
 }
 
-/** Decode anything ffmpeg can read into mono 16-bit PCM at a known rate. */
-const decodeMono = (input: string, workDir: string, projectRoot: string): Float32Array => {
+/**
+ * Decode anything ffmpeg can read into mono 16-bit PCM at a known rate.
+ *
+ * `tempo` retimes the recording on the way in, pitch preserved (atempo, valid
+ * 0.5-2.0). Found recordings are rarely at the pace an ad wants: the only
+ * public-domain human breathing available measured 18.9 breaths per minute,
+ * which is exertion, and 0.611 brings it to 11.5 - inside the calm-sleep range.
+ */
+const decodeMono = (
+  input: string,
+  workDir: string,
+  projectRoot: string,
+  tempo?: number,
+): Float32Array => {
   mkdirSync(workDir, { recursive: true });
   const wav = path.join(workDir, 'breath-src.wav');
+  if (tempo !== undefined && (tempo < 0.5 || tempo > 2)) {
+    throw new Error(`--breath-tempo must be between 0.5 and 2 (atempo's range), got ${tempo}`);
+  }
   execFileSync(
     'npx',
     ['remotion', 'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', input,
+     ...(tempo && tempo !== 1 ? ['-filter:a', `atempo=${tempo}`] : []),
      '-ac', '1', '-ar', String(RATE), '-acodec', 'pcm_s16le', wav],
     { cwd: projectRoot, stdio: 'pipe' },
   );
@@ -189,8 +205,9 @@ export const prepareBreathTrack = (
   input: string,
   projectRoot: string,
   seconds: number,
+  tempo?: number,
 ): BreathTrack => {
-  const pcm = decodeMono(input, path.join(projectRoot, '.breath-work'), projectRoot);
+  const pcm = decodeMono(input, path.join(projectRoot, '.breath-work'), projectRoot, tempo);
   const env = envelope(pcm);
   const { periodMs, phaseMs } = findRhythm(env);
   const bed = buildBed(pcm, periodMs, seconds);
