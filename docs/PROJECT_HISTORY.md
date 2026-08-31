@@ -185,7 +185,27 @@ dropped from the tail until every one clears the floor. Lone separators
 - `--breath-file` with no detectable rhythm → says so and leaves the animation
   on its own cycle, rather than locking to a meaningless number.
 
-### 4.7 Explicit flags over cleverness
+### 4.7 Variants stop the pipeline
+
+Asked for by the client: when a product has variants, show them and let the
+client decide. So a scraped product with more than one variant and no
+`--variants` prints the table and exits without rendering.
+
+That is a deliberate break from the pipeline being non-interactive. The
+alternative — quietly advertising whichever variant Shopify happens to list
+first — is a decision about what is being sold, and that is the client's.
+Automation keeps working by passing `--variants all`.
+
+`Default Title` is Shopify's placeholder for a product with no options and is
+filtered out, otherwise every simple product would trip the gate. The relief
+doll itself has exactly one such variant; the store's `furrybuddy-breathing-doll`
+has nine real ones (koala, rabbit, elephant, sloth, bunny, stitch, hello kitty,
+otter, pink stitch), which is what this was tested against.
+
+Only four images can reach the screen — one per act — so when a selection
+produces more, the count is reported rather than silently truncated.
+
+### 4.8 Explicit flags over cleverness
 
 `--images`, `--crop`, `--no-cutout`, `--no-pills`, `--callouts` all exist
 because the store's imagery is marketing graphics. An attempt to *detect* this

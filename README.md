@@ -58,6 +58,26 @@ sends none of the headers Chrome always sends. Outbound traffic also honours
 by default; behind a proxy those requests otherwise fail with a 403 from the
 proxy that reads like the store blocking you.
 
+### Variants
+
+A product with real choices to make is not one the pipeline should make for
+you. When a scraped product has more than one variant and `--variants` was not
+given, it prints the list — price, was-price, stock, whether the variant has
+its own photo, and the store's id — and **stops without rendering**.
+
+```
+--variants all              every variant
+--variants available        only the ones in stock
+--variants 0,2              by the numbers in the printed list
+--variants 43759978610741   by store id
+```
+
+Ids are matched before indices, so a selection keeps its meaning if the store
+reorders its list. The cheapest in-stock choice sets the headline price, and
+each chosen variant's own photo leads the gallery, so `--images` indices refer
+to the chosen variants first. Shopify's placeholder `Default Title` variant is
+not reported as a choice, because it isn't one.
+
 Scraped galleries are frequently more marketing graphic than product shot. The
 CLI prints the gallery with an index per image so you can pick with `--images`,
 and `--no-pills` drops the benefit overlays for imagery that already carries

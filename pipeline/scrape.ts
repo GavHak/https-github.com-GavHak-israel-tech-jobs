@@ -9,6 +9,17 @@
  */
 import type { Lang, Review } from '../src/types';
 
+export interface Variant {
+  /** Store's own id, so a selection survives a reorder of the list. */
+  id: string;
+  title: string;
+  price?: number;
+  compareAtPrice?: number;
+  available: boolean;
+  /** The variant's own shot, when the store has one. */
+  imageUrl?: string;
+}
+
 export interface ScrapedProduct {
   handle: string;
   title: string;
@@ -22,6 +33,10 @@ export interface ScrapedProduct {
   reviews: Review[];
   features: string[];
   imageUrls: string[];
+  /** Empty when the product has no real choices to make. */
+  variants: Variant[];
+  /** What the variants vary by, e.g. "Color". */
+  variantLabel?: string;
   sourceUrl: string;
   source: 'shopify' | 'json-ld' | 'opengraph' | 'playwright';
 }
@@ -188,6 +203,23 @@ const fromShopify = async (url: string): Promise<ScrapedProduct | null> => {
 
   const variant = data.variants.find((v: any) => v.available) ?? data.variants[0];
   const text = stripHtml(data.description ?? data.body_html ?? '');
+
+  // Shopify gives a product with no options a single "Default Title" variant.
+  // That is a placeholder, not a choice, so it is not reported as one.
+  const raw: any[] = data.variants;
+  const isPlaceholder = raw.length === 1 && raw[0]?.title === 'Default Title';
+  const variants: Variant[] = isPlaceholder
+    ? []
+    : raw.map((v) => ({
+        id: String(v.id),
+        title: String(v.title ?? '').trim() || String(v.id),
+        price: v.price != null ? v.price / 100 : undefined,
+        compareAtPrice: v.compare_at_price ? v.compare_at_price / 100 : undefined,
+        available: Boolean(v.available),
+        imageUrl: v.featured_image?.src
+          ? (absolutise(String(v.featured_image.src), url) ?? undefined)
+          : undefined,
+      }));
   return {
     handle: data.handle ?? handleFrom(url, data.title),
     title: cleanTitle(data.title),
@@ -200,6 +232,8 @@ const fromShopify = async (url: string): Promise<ScrapedProduct | null> => {
     reviews: [],
     features: featuresFromText(text),
     imageUrls: asArray<string>(data.images).map((i) => absolutise(i, url)).filter(Boolean) as string[],
+    variants,
+    variantLabel: asArray<any>(data.options)[0]?.name,
     sourceUrl: url,
     source: 'shopify',
   };
@@ -237,6 +271,7 @@ const fromJsonLd = (html: string, url: string): ScrapedProduct | null => {
       reviewCount: rating.reviewCount ?? rating.ratingCount ? Number(rating.reviewCount ?? rating.ratingCount) : undefined,
       reviews,
       features: featuresFromText(text),
+      variants: [],
       imageUrls: asArray<any>(p.image)
         .map((i) => (typeof i === 'string' ? i : i?.url))
         .filter(Boolean)
@@ -275,6 +310,7 @@ const fromOpenGraph = (html: string, url: string): ScrapedProduct | null => {
     price: price ? Number(String(price).replace(/[^0-9.]/g, '')) : undefined,
     reviews: [],
     features: featuresFromText(description),
+    variants: [],
     imageUrls: [...images],
     sourceUrl: url,
     source: 'opengraph',
@@ -320,6 +356,8 @@ const merge = (base: ScrapedProduct, extra: ScrapedProduct | null): ScrapedProdu
     reviews: base.reviews.length ? base.reviews : extra.reviews,
     features: base.features.length ? base.features : extra.features,
     imageUrls: base.imageUrls.length ? base.imageUrls : extra.imageUrls,
+    variants: base.variants.length ? base.variants : extra.variants,
+    variantLabel: base.variantLabel ?? extra.variantLabel,
     currency: base.currency === 'USD' && extra.currency !== 'USD' ? extra.currency : base.currency,
   };
 };
