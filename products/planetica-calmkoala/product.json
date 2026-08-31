@@ -9,7 +9,11 @@
     "two the owner explicitly refused (Fall asleep in seconds / Instant stress relief).",
     "Accent is Planetica brand gold #d4a84a, read from the theme and",
     "description_generator.js (brand-green #3f5147, warm ink #26221b) - not",
-    "from the automatic palette extractor, which is only a fallback."
+    "from the automatic palette extractor, which is only a fallback.",
+    "ctaUrl is the store root: planetica.store (CLAUDE.md, admin slug 4r1jam-1x).",
+    "The product handle is unknown while DRAFT 10501535859003 is unpublished -",
+    "set the full product URL here once it goes live. ctaUrl is metadata only;",
+    "nothing draws it on screen, so it does not affect a render."
   ],
   "handle": "planetica-calmkoala",
   "title": "CalmKoala",
@@ -28,7 +32,7 @@
   "badges": [],
   "freeShipping": true,
   "shippingLine": "משלוח חינם לכל הארץ",
-  "ctaUrl": "https://planetica.co.il/products/calmkoala",
+  "ctaUrl": "https://planetica.store",
   "images": [
     "https://cdn.shopify.com/s/files/1/0905/0151/3531/files/S0c5e666451a348769542f4d0fbaf2804E.webp?v=1784704553",
     "https://cdn.shopify.com/s/files/1/0905/0151/3531/files/S0a43d2b21fd64327b6cdc97d62b039519.webp?v=1784704553"
