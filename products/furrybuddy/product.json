@@ -1,27 +1,42 @@
 {
-  "_todo": [
-    "This brief is the offline path for https://furrybuddyil.com/products/furrbuddy™-the-relief-doll",
-    "It is pre-filled ONLY with what the URL itself states. Every value marked FILL-ME",
-    "is unknown to this session (the store is unreachable from here) and must be set by",
-    "hand, or the whole file can be skipped by scraping the URL directly:",
-    "  npm run ad -- --url '<product url>' --lang he --duration 20 --formats feed --free-shipping",
-    "Drop the product photos into products/furrybuddy/images/ and list them under 'images'."
+  "_snapshot": [
+    "Scraped from the live store on 2026-08-30. Prices and imagery go stale;",
+    "prefer scraping the URL directly, and use this brief only when the store",
+    "is unreachable. Image indices here match the order --images expects.",
+    "  [0] koala on a podium, annotated  <- the one the ad uses, cropped",
+    "  [1] VS comparison table          <- unusable",
+    "  [2] bold headline + arrows",
+    "  [3] customer review screenshot   <- unusable",
+    "  [4] koala with night-light insets"
   ],
-  "handle": "furrybuddy-koala",
-  "title": "FurryBuddy — בובת קואלה נושמת",
-  "brand": "FurryBuddy",
+  "handle": "furrbuddy-the-relief-doll",
+  "title": "FurryBuddy - בובה נושמת קואלה",
+  "brand": "FurryBuddyil",
   "lang": "he",
-  "tagline": "FILL-ME: משפט התועלת המרכזי",
+  "tagline": "נשימה רגועה שמסייעת לשינה עמוקה",
+  "description": "בובת הקלה נושמת: דפוסי נשימה מנחים, צלילי דופק ואור לילה רך.",
   "currency": "ILS",
-  "price": 0,
-  "compareAtPrice": 0,
+  "price": 179.9,
+  "compareAtPrice": 359.9,
   "reviews": [],
-  "features": ["FILL-ME: יתרון 1", "FILL-ME: יתרון 2", "FILL-ME: יתרון 3"],
+  "features": [
+    "✨ הרגישו יותר הקלה דרך דפוסי נשימה פשוטים וצלילי דופק",
+    "❤️ בנו שגרת בריאות להפחתת הלחץ והמתח היומי",
+    "💤 תומך בשינה בריאה ומסייע לשינה עמוקה לארוך כל הלילה"
+  ],
   "badges": [],
   "freeShipping": true,
   "ctaUrl": "https://furrybuddyil.com/products/furrbuddy%E2%84%A2-the-relief-doll",
-  "images": [],
-  "pain": "FILL-ME: הכאב שהמוצר פותר",
-  "benefit": "FILL-ME: התוצאה שהלקוח מקבל",
-  "durationMs": 20000
+  "images": [
+    "https://cdn.shopify.com/s/files/1/0635/5655/0709/files/Pink_Blue_Pastel_Minimalist_New_Arrival_Sneakers_Sale_Instagram_Post_5.png?v=1720350398"
+  ],
+  "pain": "לחץ ומחשבות שלא נותנות להירדם",
+  "benefit": "נשימה רגועה שמסייעת לשינה עמוקה",
+  "lines": {
+    "hook": "הילד לא מצליח להירדם? ורוצה אתכם לידו כל הלילה?",
+    "solution": "מעכשיו יש פתרון. הבובה נושמת, והילד נרדם מהר יותר וישן טוב יותר.",
+    "proof": "אלפי הורים כבר גילו את זה. עכשיו תורכם.",
+    "offer": "50% הנחה היום. משלוח חינם. קנו עכשיו."
+  },
+  "durationMs": 26000
 }

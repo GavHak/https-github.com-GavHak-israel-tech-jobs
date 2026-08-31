@@ -14,6 +14,11 @@ URL / product.json / image folder
         └─ render        Remotion → h264/AAC MP4, 4:5 · 1:1 · 9:16
 ```
 
+Why it is the way it is — every decision, and every bug with its root cause —
+is in [`docs/PROJECT_HISTORY.md`](docs/PROJECT_HISTORY.md). Environment
+gotchas and the command that builds the current deliverable are in
+[`CLAUDE.md`](CLAUDE.md).
+
 ## Quick start
 
 ```bash
